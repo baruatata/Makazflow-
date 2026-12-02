@@ -1,5 +1,5 @@
 'use server';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
@@ -19,10 +19,19 @@ export async function login(f: FormData) {
 }
 export async function register(f: FormData) {
   const sb = createClient();
+  const requestHeaders = headers();
+  const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
+  const protocol = requestHeaders.get('x-forwarded-proto') ?? 'https';
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const siteOrigin = host
+    ? `${protocol}://${host}`
+    : configuredSiteUrl && !/localhost|127\\.0\\.0\\.1/i.test(configuredSiteUrl)
+      ? configuredSiteUrl
+      : 'https://makaziflow.vercel.app';
   const { error } = await sb.auth.signUp({
     email: s(f, 'email'), password: s(f, 'password'),
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
+      emailRedirectTo: `${siteOrigin}/auth/callback`,
       data: { full_name: s(f, 'full_name'), phone: s(f, 'phone'), org_name: s(f, 'org_name'), org_type: s(f, 'org_type') }
     }
   });
