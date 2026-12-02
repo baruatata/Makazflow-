@@ -1,4 +1,12 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 body { @apply bg-bg text-ink antialiased; }
+
+/* Zuia Safari ya iPhone kujizoom yenyewe wakati wa kujaza fomu */
+input,
+select,
+textarea {
+  font-size: 16px !important;
+}
