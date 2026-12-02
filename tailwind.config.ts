@@ -12,7 +12,7 @@ const config: Config = {
         success: { DEFAULT: '#1E9E6A', soft: '#DFF5EA' }
       },
       boxShadow: { card: '0 4px 16px rgba(18,33,26,0.08)' },
-      fontFamily: { sans: ['var(--font-inter)', 'system-ui', 'sans-serif'] }
+      fontFamily: { sans: ['var(--font-ubuntu)', 'system-ui', 'sans-serif'] }
     }
   },
   plugins: []
