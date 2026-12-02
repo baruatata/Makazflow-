@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { cookies } from 'next/headers';
+import SplashScreen from '@/components/SplashScreen';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -11,7 +12,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const lang = cookies().get('lang')?.value === 'en' ? 'en' : 'sw';
   return (
     <html lang={lang}>
-      <body className={`${inter.variable} font-sans`}>{children}</body>
+      <body className={`${inter.variable} font-sans`}>
+        <SplashScreen />
+        {children}
+      </body>
     </html>
   );
 }
