@@ -19,15 +19,9 @@ export async function login(f: FormData) {
 }
 export async function register(f: FormData) {
   const sb = createClient();
-  const requestHeaders = headers();
-  const host = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host');
-  const protocol = requestHeaders.get('x-forwarded-proto') ?? 'https';
-  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  const siteOrigin = host
-    ? `${protocol}://${host}`
-    : configuredSiteUrl && !/localhost|127\\.0\\.0\\.1/i.test(configuredSiteUrl)
-      ? configuredSiteUrl
-      : 'https://makaziflow.vercel.app';
+  // Always send confirmation links to the canonical production domain.
+  // Do not derive this from request headers or localhost environment values.
+  const siteOrigin = 'https://makaziflow.vercel.app';
   const { error } = await sb.auth.signUp({
     email: s(f, 'email'), password: s(f, 'password'),
     options: {
