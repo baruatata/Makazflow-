@@ -3,9 +3,13 @@
 import { useEffect, useState } from "react";
 
 export default function SplashScreen() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    const splashKey = "makaziflow-splash-seen";
+    if (window.sessionStorage.getItem(splashKey) === "1") return;
+    window.sessionStorage.setItem(splashKey, "1");
+    setVisible(true);
     const timer = window.setTimeout(() => setVisible(false), 4000);
     return () => window.clearTimeout(timer);
   }, []);
