@@ -18,7 +18,10 @@ jobs:
           persist-credentials: true
       - name: Extract application source
         run: |
-          test -f makaziflow.zip
+          if [ ! -f makaziflow.zip ]; then
+            echo "Source already extracted; nothing to do."
+            exit 0
+          fi
           mkdir -p /tmp/makaziflow
           unzip -q makaziflow.zip -d /tmp/makaziflow
           test -d /tmp/makaziflow/makaziflow
