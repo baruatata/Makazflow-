@@ -113,7 +113,7 @@ export async function recordPayment(f: FormData) {
   const { sb, profile } = await requireStaff();
   fail((await sb.from('payments').insert({
     org_id: profile.org_id, lease_id: s(f, 'lease_id'), amount: n(f, 'amount'), paid_on: s(f, 'paid_on'),
-    method: s(f, 'method'), reference: s(f, 'reference') || null, status: 'confirmed'
+    payment_type: s(f, 'payment_type') || 'rent', method: s(f, 'method'), reference: s(f, 'reference') || null, status: 'confirmed'
   })).error);
   redirect('/payments');
 }
