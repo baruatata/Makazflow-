@@ -342,3 +342,64 @@ export async function wizardCreateBuilding(f: FormData) {
     building_name: building!.name
   })) };
 }
+
+
+/* ---------- Vifurushi vya MakaziFlow ---------- */
+export async function requestSubscription(f: FormData) {
+  const { sb, profile } = await requireProfile();
+  if (profile.role !== 'owner' || !profile.org_id) throw new Error('Mmiliki wa akaunti pekee ndiye anayeweza kuchagua kifurushi.');
+  const packageId = s(f, 'package_id');
+  const reference = s(f, 'payment_reference');
+  const { data: pkg, error: pkgError } = await sb.from('package_catalog')
+    .select('id,price_tzs').eq('id', packageId).eq('active', true).single();
+  fail(pkgError);
+  if (Number(pkg.price_tzs) > 0 && !reference) throw new Error('Weka namba ya muamala baada ya kufanya malipo.');
+  const { error } = await sb.from('subscription_requests').insert({
+    org_id: profile.org_id, package_id: packageId, payment_reference: reference || null
+  });
+  fail(error);
+  revalidatePath('/subscription');
+  revalidatePath('/admin');
+}
+
+export async function approveSubscription(f: FormData) {
+  const { sb, profile } = await requireProfile();
+  if (profile.role !== 'admin') throw new Error('Huna ruhusa.');
+  const requestId = s(f, 'request_id');
+  const { data: request, error: requestError } = await sb.from('subscription_requests')
+    .select('id,org_id,package_id,status').eq('id', requestId).eq('status', 'pending').single();
+  fail(requestError);
+  if (!request) throw new Error('Ombi hili limeshashughulikiwa.');
+  const { data: pkg, error: packageError } = await sb.from('package_catalog')
+    .select('duration_days').eq('id', request.package_id).single();
+  fail(packageError);
+  const { data: current } = await sb.from('org_subscriptions')
+    .select('ends_at,status').eq('org_id', request.org_id).maybeSingle();
+  const now = new Date();
+  const existingEnd = current?.status === 'active' ? new Date(current.ends_at) : now;
+  const startsAt = existingEnd > now ? existingEnd : now;
+  const endsAt = new Date(startsAt.getTime() + Number(pkg.duration_days) * 86400000);
+  const { error: subscriptionError } = await sb.from('org_subscriptions').upsert({
+    org_id: request.org_id, package_id: request.package_id,
+    starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),
+    status: 'active', approved_by: profile.id, updated_at: now.toISOString()
+  });
+  fail(subscriptionError);
+  fail((await sb.from('subscription_requests').update({
+    status: 'approved', reviewed_at: now.toISOString(), reviewed_by: profile.id
+  }).eq('id', request.id).eq('status', 'pending')).error);
+  fail((await sb.from('organizations').update({ suspended: false }).eq('id', request.org_id)).error);
+  revalidatePath('/admin');
+  revalidatePath('/subscription');
+}
+
+export async function rejectSubscription(f: FormData) {
+  const { sb, profile } = await requireProfile();
+  if (profile.role !== 'admin') throw new Error('Huna ruhusa.');
+  const id = s(f, 'request_id');
+  fail((await sb.from('subscription_requests').update({
+    status: 'rejected', reviewed_at: new Date().toISOString(), reviewed_by: profile.id
+  }).eq('id', id).eq('status', 'pending')).error);
+  revalidatePath('/admin');
+  revalidatePath('/subscription');
+}
