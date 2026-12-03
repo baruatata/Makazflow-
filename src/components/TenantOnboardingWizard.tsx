@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { createTenant, createLease, recordPayment } from '@/app/actions';
+import { wizardCreateTenant, wizardCreateLease, wizardRecordPayment } from '@/app/actions';
 import SignaturePad from '@/components/SignaturePad';
 
 type Room = { id: string; code: string; rent_amount: number; building_name: string };
@@ -38,7 +38,7 @@ export default function TenantOnboardingWizard({ rooms }: { rooms: Room[] }) {
     {step === 0 && <section className="rounded-2xl bg-white p-4 shadow-card">
       <h2 className="mb-1 text-lg font-bold">Hatua ya 1: Sajili mpangaji</h2>
       <p className="mb-4 text-sm text-muted">Weka taarifa za mpangaji. Mfumo utaendelea na hatua inayofuata bila kutoka ukurasa huu.</p>
-      <form className="flex flex-col gap-3" onSubmit={e => run(e, createTenant, (r, data) => { setTenantId(r.tenantId); setTenantName(String(data.get('full_name') || '')); setStep(1); })}>
+      <form className="flex flex-col gap-3" onSubmit={e => run(e, wizardCreateTenant, (r, data) => { setTenantId(r.tenantId); setTenantName(String(data.get('full_name') || '')); setStep(1); })}>
         <label className="text-xs text-muted">Jina kamili<input name="full_name" required className="mt-1 w-full rounded-xl border border-line px-3 py-3 text-sm" /></label>
         <label className="text-xs text-muted">Namba ya simu<input name="phone" type="tel" required className="mt-1 w-full rounded-xl border border-line px-3 py-3 text-sm" /></label>
         <label className="text-xs text-muted">Barua pepe (si lazima)<input name="email" type="email" className="mt-1 w-full rounded-xl border border-line px-3 py-3 text-sm" /></label>
@@ -51,7 +51,7 @@ export default function TenantOnboardingWizard({ rooms }: { rooms: Room[] }) {
     {step === 1 && <section className="rounded-2xl bg-white p-4 shadow-card">
       <h2 className="mb-1 text-lg font-bold">Hatua ya 2: Rekodi malipo ya kodi</h2>
       <p className="mb-4 text-sm text-muted">Mpangaji: {tenantName}. Chagua chumba na jaza taarifa za upangaji pamoja na kodi iliyolipwa.</p>
-      <form className="flex flex-col gap-3" onSubmit={e => run(e, async data => { const lease = await createLease(data); const pay = new FormData(); pay.set('lease_id', lease.leaseId); pay.set('amount', String(data.get('amount'))); pay.set('payment_type', 'rent'); pay.set('paid_on', String(data.get('paid_on'))); pay.set('method', String(data.get('method'))); pay.set('reference', String(data.get('reference') || '')); await recordPayment(pay); return lease; }, r => { setLeaseId(r.leaseId); setPaymentDone(true); setStep(2); })}>
+      <form className="flex flex-col gap-3" onSubmit={e => run(e, async data => { const lease = await wizardCreateLease(data); const pay = new FormData(); pay.set('lease_id', lease.leaseId); pay.set('amount', String(data.get('amount'))); pay.set('payment_type', 'rent'); pay.set('paid_on', String(data.get('paid_on'))); pay.set('method', String(data.get('method'))); pay.set('reference', String(data.get('reference') || '')); await wizardRecordPayment(pay); return lease; }, r => { setLeaseId(r.leaseId); setPaymentDone(true); setStep(2); })}>
         <input type="hidden" name="tenant_id" value={tenantId} />
         <label className="text-xs text-muted">Chumba<select name="room_id" required value={selectedRoom} onChange={e => { setSelectedRoom(e.target.value); const r=rooms.find(x=>x.id===e.target.value); if(r) setRent(String(r.rent_amount)); }} className="mt-1 w-full rounded-xl border border-line px-3 py-3 text-sm">{rooms.map(r=><option key={r.id} value={r.id}>{r.building_name} — {r.code}</option>)}</select></label>
         <div className="grid grid-cols-2 gap-3">
