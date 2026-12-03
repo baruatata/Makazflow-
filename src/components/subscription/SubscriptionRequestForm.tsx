@@ -6,10 +6,12 @@ import { requestSubscription } from '@/app/actions';
 export function SubscriptionRequestForm({
   packageId,
   className,
+  buttonClassName,
   children
 }: {
   packageId: string;
   className?: string;
+  buttonClassName?: string;
   children: ReactNode;
 }) {
   const [pending, startTransition] = useTransition();
@@ -39,7 +41,7 @@ export function SubscriptionRequestForm({
       <form action={undefined} onSubmit={submit} className={className}>
         <input type="hidden" name="package_id" value={packageId} />
         {children}
-        <button disabled={pending} className="w-full rounded-xl px-4 py-3 text-sm font-bold text-white transition disabled:cursor-wait disabled:opacity-60 bg-[#176B45] hover:bg-[#125638]">
+        <button disabled={pending} className={`w-full rounded-xl px-4 py-3 text-sm font-bold text-white transition disabled:cursor-wait disabled:opacity-60 ${buttonClassName ?? "bg-[#176B45] hover:bg-[#125638]"}`}>
           {pending ? 'Inatuma ombi...' : 'Chagua kifurushi'}
         </button>
       </form>
