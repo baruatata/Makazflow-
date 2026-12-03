@@ -90,7 +90,7 @@ export async function createTenant(f: FormData) {
   }).select('id').single();
   fail(error);
   if (email) await sendMakaziEmail(email, `Karibu MakaziFlow, ${fullName}`, `<p>Habari ${fullName},</p><p>Taarifa zako zimeongezwa kwenye MakaziFlow. Mwenye nyumba akishakutumia mwaliko, unaweza kufungua akaunti yako na kufuatilia mkataba na malipo.</p><p>Asante kutumia MakaziFlow.</p>`);
-  return { tenantId: tenant!.id };
+  redirect(`/leases/new?tenant=${tenant!.id}`);
 }
 
 
@@ -148,7 +148,7 @@ export async function createLease(f: FormData) {
     billing_day: Math.min(28, Math.max(1, n(f, 'billing_day') || 5)), terms: s(f, 'terms'), status: 'draft', created_by: profile.id
   }).select('id').single();
   fail(error);
-  return { leaseId: data!.id };
+  redirect(`/payments/new?lease=${data!.id}&next=contract`);
 }
 export async function signLease(f: FormData) {
   const { sb } = await requireProfile();
@@ -191,7 +191,7 @@ export async function recordPayment(f: FormData) {
   const tenant = (lease as any)?.tenants;
   if (tenant?.email) await sendMakaziEmail(tenant.email, 'Malipo yamethibitishwa — MakaziFlow', `<p>Habari ${tenant.full_name},</p><p>Malipo yako ya TSh ${amount.toLocaleString('en-US')} yamepokelewa na kuthibitishwa.</p><p>Unaweza kuona risiti yako ndani ya MakaziFlow.</p>`);
   revalidatePath(`/leases/${leaseId}`);
-  return { success: true, leaseId };
+  redirect(`/leases/${leaseId}`);
 }
 export async function setPaymentStatus(f: FormData) {
   const { sb } = await requireStaff();
@@ -252,4 +252,45 @@ export async function toggleSuspend(f: FormData) {
   if (profile.role !== 'admin') throw new Error('Huna ruhusa');
   fail((await sb.from('organizations').update({ suspended: s(f, 'suspended') !== 'true' }).eq('id', s(f, 'id'))).error);
   revalidatePath('/admin');
+}
+
+/* ---------- Vitendo vya wizard ya ukurasa mmoja ---------- */
+export async function wizardCreateTenant(f: FormData) {
+  const { sb, profile } = await requireStaff();
+  const fullName = s(f, 'full_name');
+  const email = s(f, 'email').toLowerCase();
+  const { data, error } = await sb.from('tenants').insert({
+    org_id: profile.org_id, full_name: fullName, phone: s(f, 'phone'), email: email || null,
+    id_number: s(f, 'id_number') || null, emergency_contact: s(f, 'emergency_contact') || null
+  }).select('id').single();
+  fail(error);
+  if (email) await sendMakaziEmail(email, `Karibu MakaziFlow, ${fullName}`, `<p>Habari ${fullName},</p><p>Taarifa zako zimeongezwa kwenye MakaziFlow.</p>`);
+  revalidatePath('/tenants');
+  return { tenantId: data!.id };
+}
+export async function wizardCreateLease(f: FormData) {
+  const { sb, profile } = await requireStaff();
+  const start = s(f, 'start_date');
+  const { data, error } = await sb.from('leases').insert({
+    org_id: profile.org_id, room_id: s(f, 'room_id'), tenant_id: s(f, 'tenant_id'), start_date: start,
+    end_date: addMonths(start, Math.max(1, n(f, 'months'))), rent_amount: n(f, 'rent'),
+    deposit_amount: n(f, 'deposit'), billing_day: Math.min(28, Math.max(1, n(f, 'billing_day') || 5)),
+    terms: s(f, 'terms'), status: 'draft', created_by: profile.id
+  }).select('id').single();
+  fail(error);
+  return { leaseId: data!.id };
+}
+export async function wizardRecordPayment(f: FormData) {
+  const { sb, profile } = await requireStaff();
+  const leaseId = s(f, 'lease_id'); const amount = n(f, 'amount');
+  fail((await sb.from('payments').insert({
+    org_id: profile.org_id, lease_id: leaseId, amount, paid_on: s(f, 'paid_on'),
+    payment_type: 'rent', method: s(f, 'method'), reference: s(f, 'reference') || null, status: 'confirmed'
+  })).error);
+  const { data: lease } = await sb.from('leases').select('tenants(full_name,email)').eq('id', leaseId).single();
+  const tenant = (lease as any)?.tenants;
+  if (tenant?.email) await sendMakaziEmail(tenant.email, 'Malipo yamethibitishwa — MakaziFlow',
+    `<p>Habari ${tenant.full_name},</p><p>Malipo yako ya TSh ${amount.toLocaleString('en-US')} yamethibitishwa.</p>`);
+  revalidatePath(`/leases/${leaseId}`);
+  return { success: true };
 }
