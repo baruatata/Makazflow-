@@ -62,9 +62,15 @@ export function ReceiptDoc({ org, owner, r }: { org: string; owner?: any; r: any
   const building = lease?.rooms?.buildings;
   const summary = r.summary ?? {};
   const paid = Number(p?.amount ?? 0);
-  const totalDue = Number(summary.rent_due ?? 0);
+  const start = lease?.start_date ? new Date(lease.start_date + 'T00:00:00Z') : null;
+  const end = lease?.end_date ? new Date(lease.end_date + 'T00:00:00Z') : null;
+  if (end) end.setUTCDate(end.getUTCDate() + 1);
+  const leaseMonths = start && end
+    ? Math.max(1, (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth())
+    : 0;
+  const totalDue = Number(lease?.rent_amount ?? 0) * leaseMonths;
   const totalPaid = Number(summary.rent_paid ?? paid);
-  const balance = Math.max(0, Number(summary.balance ?? (totalDue - totalPaid)));
+  const balance = Math.max(0, totalDue - totalPaid);
   const isRent = !['deposit', 'other'].includes(String(p?.payment_type ?? 'rent'));
   const paymentLabel = isRent ? 'Kodi ya pango' : p?.payment_type === 'deposit' ? 'Amana' : 'Malipo mengine';
   return (
@@ -92,12 +98,12 @@ export function ReceiptDoc({ org, owner, r }: { org: string; owner?: any; r: any
         <R a="Njia ya malipo" b={String(p?.method ?? '—')} />
         {p?.reference ? <R a="Namba ya muamala" b={p.reference} /> : null}
         <View style={st.totalBox}>
-          {isRent ? <R a="Jumla ya kodi inayodaiwa" b={tzs(totalDue)} /> : null}
+          {isRent ? <R a="Jumla ya kodi ya mkataba" b={tzs(totalDue)} /> : null}
           {isRent ? <R a="Jumla iliyolipwa hadi sasa" b={tzs(totalPaid)} /> : null}
           <View style={{ marginTop: 7 }}>
             <Text style={st.totalLabel}>KIASI KILICHOLIPWA KWENYE RISITI HII</Text>
             <Text style={st.total}>{tzs(paid)}</Text>
-            {isRent ? <Text style={st.balance}>Salio linalodaiwa: {tzs(balance)}</Text> : null}
+            {isRent ? <Text style={st.balance}>Salio la kodi ya mkataba: {tzs(balance)}</Text> : null}
           </View>
         </View>
         <View style={st.receiptSignatures}>
