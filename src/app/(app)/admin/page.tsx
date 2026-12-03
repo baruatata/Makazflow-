@@ -9,7 +9,7 @@ export default async function Admin() {
   const [{ data: orgs }, { data: logs }, { data: requests }] = await Promise.all([
     sb.from('organizations').select('id,name,type,suspended,created_at').order('created_at', { ascending: false }),
     sb.from('audit_logs').select('id,action,table_name,created_at,org_id').order('created_at', { ascending: false }).limit(15),
-    sb.from('subscription_requests').select('id,org_id,package_id,payment_reference,requested_at,organizations(name),package_catalog(name,duration_days,price_tzs,color)').eq('status', 'pending').order('requested_at', { ascending: true })
+    sb.from('subscription_requests').select('id,org_id,package_id,payment_reference,payment_method,requested_at,organizations(name),package_catalog(name,duration_days,price_tzs,color)').eq('status', 'pending').order('requested_at', { ascending: true })
   ]);
   return (
     <>
@@ -19,7 +19,7 @@ export default async function Admin() {
         {(requests ?? []).length === 0 && <p className="py-5 text-center text-sm text-muted">Hakuna ombi linalosubiri.</p>}
         {(requests ?? []).map((item: any) => (
           <div key={item.id} className="py-4">
-            <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{item.organizations?.name ?? "Akaunti"}</p><p className="text-sm text-muted">{item.package_catalog?.name} • {item.package_catalog?.duration_days} siku • TSh {Number(item.package_catalog?.price_tzs ?? 0).toLocaleString("en-US")}</p><p className="mt-1 break-all text-xs text-muted">Muamala: {item.payment_reference ?? "Jaribio la bure"}</p></div><Chip tone="warning">Inasubiri</Chip></div>
+            <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{item.organizations?.name ?? "Akaunti"}</p><p className="text-sm text-muted">{item.package_catalog?.name} • {item.package_catalog?.duration_days} siku • TSh {Number(item.package_catalog?.price_tzs ?? 0).toLocaleString("en-US")}</p><p className="mt-1 text-xs text-muted">Njia: {item.payment_method === "mixx_by_yas" ? "Mixx by Yas" : item.payment_method === "crdb_bank" ? "CRDB Bank" : "Jaribio la bure"}</p><p className="break-all text-xs text-muted">Muamala: {item.payment_reference ?? "Hakuna — jaribio la bure"}</p></div><Chip tone="warning">Inasubiri</Chip></div>
             <div className="mt-3 flex gap-2">
               <form action={approveSubscription}><input type="hidden" name="request_id" value={item.id} /><button className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white">Thibitisha na fungua</button></form>
               <form action={rejectSubscription}><input type="hidden" name="request_id" value={item.id} /><button className="rounded-xl border border-line px-4 py-2 text-xs font-semibold">Kataa</button></form>
