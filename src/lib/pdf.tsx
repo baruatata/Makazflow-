@@ -65,6 +65,8 @@ export function ReceiptDoc({ org, owner, r }: { org: string; owner?: any; r: any
   const totalDue = Number(summary.rent_due ?? 0);
   const totalPaid = Number(summary.rent_paid ?? paid);
   const balance = Math.max(0, Number(summary.balance ?? (totalDue - totalPaid)));
+  const isRent = !['deposit', 'other'].includes(String(p?.payment_type ?? 'rent'));
+  const paymentLabel = isRent ? 'Kodi ya pango' : p?.payment_type === 'deposit' ? 'Amana' : 'Malipo mengine';
   return (
     <Document title={`Risiti ${r.receipt_no}`}>
       <Page size="A4" style={st.page}>
@@ -86,15 +88,16 @@ export function ReceiptDoc({ org, owner, r }: { org: string; owner?: any; r: any
         <R a="Namba ya risiti" b={r.receipt_no} />
         <R a="Tarehe ya risiti" b={d(r.issued_at)} />
         <R a="Tarehe ya malipo" b={d(p?.paid_on)} />
+        <R a="Aina ya malipo" b={paymentLabel} />
         <R a="Njia ya malipo" b={String(p?.method ?? '—')} />
         {p?.reference ? <R a="Namba ya muamala" b={p.reference} /> : null}
         <View style={st.totalBox}>
-          <R a="Jumla ya kodi inayodaiwa" b={tzs(totalDue)} />
-          <R a="Jumla iliyolipwa hadi sasa" b={tzs(totalPaid)} />
+          {isRent ? <R a="Jumla ya kodi inayodaiwa" b={tzs(totalDue)} /> : null}
+          {isRent ? <R a="Jumla iliyolipwa hadi sasa" b={tzs(totalPaid)} /> : null}
           <View style={{ marginTop: 7 }}>
             <Text style={st.totalLabel}>KIASI KILICHOLIPWA KWENYE RISITI HII</Text>
             <Text style={st.total}>{tzs(paid)}</Text>
-            <Text style={st.balance}>Salio linalodaiwa: {tzs(balance)}</Text>
+            {isRent ? <Text style={st.balance}>Salio linalodaiwa: {tzs(balance)}</Text> : null}
           </View>
         </View>
         <View style={st.receiptSignatures}>
