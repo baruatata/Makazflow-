@@ -22,7 +22,8 @@ export default async function Tenants() {
         {(tenants ?? []).map((x: any) => {
           const l: any = lease.get(x.id); const d = debt.get(x.id) ?? 0;
           const inviteText = `Karibu MakaziFlow. Mmiliki wako amekualika kujiunga na mfumo wa kusimamia upangaji. Fungua ${'https://makaziflow.vercel.app/register'} na jisajili kwa kutumia email hii: ${x.email}. Baada ya kuthibitisha email, akaunti yako itaunganishwa na taarifa zako za upangaji.`;
-          const waPhone = (x.phone ?? '').replace(/[^0-9]/g, '');
+          const rawPhone = (x.phone ?? '').replace(/[^0-9]/g, '');
+          const waPhone = rawPhone.startsWith('0') ? '255' + rawPhone.slice(1) : rawPhone;
           return (
             <div key={x.id} className="flex items-center gap-2 py-3">
               <Link href={l ? `/leases/${l.id}` : '/leases/new'} className="flex min-w-0 flex-1 items-center gap-3">
