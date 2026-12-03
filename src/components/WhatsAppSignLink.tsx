@@ -12,7 +12,7 @@ export default function WhatsAppSignLink({ leaseId, phone, tenantName }: { lease
    const digits=(phone||'').replace(/[^0-9]/g,'');
    const wa=digits.startsWith('0')?'255'+digits.slice(1):digits;
    const msg=`Habari ${tenantName}, tafadhali fungua kiungo hiki kusoma na kusaini mkataba wako wa MakaziFlow kwa kidole. Kiungo ni cha matumizi binafsi na kitaisha baada ya siku 7: ${url}`;
-   window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`,'_blank','noopener,noreferrer');
+   window.location.assign(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`);
   }catch(e:any){setError(e?.message||'Imeshindikana kutengeneza kiungo.');}
   finally{setBusy(false);}
  }
