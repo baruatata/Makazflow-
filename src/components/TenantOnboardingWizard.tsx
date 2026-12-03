@@ -82,7 +82,7 @@ export default function TenantOnboardingWizard({ rooms }: { rooms: Room[] }) {
       <h2 className="mb-2 text-lg font-bold">Hatua ya 4: Saini za mkataba</h2>
       <p className="mb-3 text-sm text-muted">Mwenye nyumba asaini hapa kwa kidole. Mpangaji atasaini kupitia akaunti yake ya MakaziFlow; mkataba utaanza baada ya saini zote mbili.</p>
       <SignaturePad leaseId={leaseId} />
-      <button onClick={()=>setStep(4)} className="mt-4 w-full rounded-xl border border-line py-3 text-sm font-semibold">Nimekamilisha saini yangu</button>
+      <div className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">Baada ya kuhifadhi saini ya mwenye nyumba, mpangaji atasaini kupitia akaunti yake. Mfumo utatoa risiti baada ya kuthibitisha saini zote mbili. Usihamishe hatua kwa kubonyeza kitufe kabla ya saini kukamilika.</div>
     </section>}
 
     {step === 4 && <section className="rounded-2xl bg-white p-4 shadow-card">
