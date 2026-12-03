@@ -12,6 +12,7 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
   const [error, setError] = useState('');
   const [rooms, setRooms] = useState<Room[]>(initialRooms);
   const [buildingName, setBuildingName] = useState('');
+  const [buildingAddress, setBuildingAddress] = useState('');
   const [tenantId, setTenantId] = useState('');
   const [tenantName, setTenantName] = useState('');
   const [tenantPhone, setTenantPhone] = useState('');
@@ -52,7 +53,7 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
       <h2 className="mb-1 text-xl font-bold">Hatua ya 1: Sajili nyumba</h2>
       <p className="mb-5 text-base leading-6 text-muted">Anza kwa kuweka taarifa za nyumba na vyumba vyake. Mfumo utakupeleka hatua inayofuata bila kufungua ukurasa mwingine.</p>
       <form className="flex flex-col gap-4" onSubmit={e => run(e, wizardCreateBuilding, r => {
-        setBuildingName(r.buildingName); setRooms(r.rooms); setSelectedRoom(r.rooms[0]?.id ?? '');
+        setBuildingName(r.buildingName); setBuildingAddress(String(data.get('address') || '')); setRooms(r.rooms); setSelectedRoom(r.rooms[0]?.id ?? '');
         setRent(String(r.rooms[0]?.rent_amount ?? '')); setStep(1);
       })}>
         <label className={label}>Jina la nyumba / jengo<input name="name" required className={field} placeholder="Mfano: Nyumba ya Mbezi" /></label>
@@ -121,10 +122,10 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
       <h2 className="mb-2 text-xl font-bold">Hatua ya 4: Kagua mkataba</h2>
       <p className="mb-4 text-base leading-6 text-muted">Taarifa zimehifadhiwa. Kagua kabla ya kusaini.</p>
       <div className="space-y-3 rounded-xl bg-neutral/60 p-4 text-base">
-        <p><strong>Nyumba:</strong> {buildingName}</p><p><strong>Mpangaji:</strong> {tenantName}</p>
+        <p><strong>Nyumba:</strong> {buildingName}</p><p><strong>Anuani:</strong> {buildingAddress || '—'}</p><p><strong>Mpangaji:</strong> {tenantName}</p>
         <p><strong>Chumba:</strong> {rooms.find(r => r.id === selectedRoom)?.code ?? '—'}</p>
         <p><strong>Kodi iliyorekodiwa:</strong> TSh {Number(paymentAmount || 0).toLocaleString('en-US')}</p>
-        <p><strong>Namba ya mkataba:</strong> {leaseId}</p>
+        <p><strong>Namba ya mkataba:</strong> MF-{leaseId.replace(/-/g, '').slice(0, 6).toUpperCase()}</p>
       </div>
       <p className="mt-4 rounded-xl bg-accent-soft p-4 text-sm leading-6 text-accent-text">Saini ya mwenye nyumba itahifadhiwa hapa. Baada ya hapo pakua PDF au mtumie mpangaji kupitia WhatsApp pamoja na kiungo salama cha kusaini. Mpangaji hahitaji akaunti.</p>
       <button onClick={() => setStep(4)} className={`${button} mt-4`}>Endelea kwenye saini</button>
