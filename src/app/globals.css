@@ -2,11 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-bg text-ink antialiased; }
-
-/* Zuia Safari ya iPhone kujizoom yenyewe wakati wa kujaza fomu */
-input,
-select,
-textarea {
-  font-size: 16px !important;
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body { @apply bg-[#F4F7F5] text-ink antialiased; font-feature-settings: "ss01" on; }
+::selection { background: #CDEBDD; color: #0A4D39; }
+input, select, textarea { font-size: 16px !important; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid rgba(15,107,79,.25); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  main > * { animation: rise-in .35s ease both; }
 }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
