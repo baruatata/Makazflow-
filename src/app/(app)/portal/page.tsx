@@ -12,7 +12,7 @@ export default async function Portal() {
   const [{ data: bal }, { data: reqs }, { data: notes }, { data: rentSummary }] = await Promise.all([
     lease ? sb.from('lease_balances').select('balance').eq('lease_id', lease.id).single() : Promise.resolve({ data: null as any }),
     sb.from('maintenance_requests').select('id,category,status,created_at').order('created_at', { ascending: false }).limit(3),
-    sb.from('notifications').select('id,title,body').eq('user_id', profile.id).eq('kind', 'announcement').order('created_at', { ascending: false }).limit(1),
+    sb.from('notifications').select('id,title,body').eq('user_id', profile.id).in('kind', ['announcement', 'contract_signature_required']).order('created_at', { ascending: false }).limit(5),
     lease ? sb.from('lease_payment_summary').select('months_paid,rent_paid,partial_credit,paid_through,months_due,balance').eq('lease_id', lease.id).single() : Promise.resolve({ data: null as any })
   ]);
   const room: any = lease?.rooms;
@@ -41,9 +41,15 @@ export default async function Portal() {
         {(reqs ?? []).length === 0 && <p className="py-6 text-center text-sm text-muted">{t('no_data')}</p>}
         {(reqs ?? []).map((r: any) => <div key={r.id} className="flex items-center justify-between py-3"><div><p className="text-sm font-semibold">{r.category}</p><p className="text-xs text-muted">{fdate(r.created_at, lang)}</p></div><Chip tone={reqTone(r.status)}>{r.status}</Chip></div>)}
       </Card>
-      {(notes ?? [])[0] && (
-        <div className="mt-4 rounded-2xl bg-accent-soft p-4"><p className="text-xs font-semibold text-accent-text">{(notes as any)[0].title}</p><p className="mt-1 text-sm">{(notes as any)[0].body}</p></div>
-      )}
+      {(notes ?? []).map((note: any) => (
+        <div key={note.id} className="mt-4 rounded-2xl bg-accent-soft p-4">
+          <p className="text-xs font-semibold text-accent-text">{note.title}</p>
+          <p className="mt-1 text-sm">{note.body}</p>
+          {note.kind === 'contract_signature_required' && lease?.status === 'pending_signature' && (
+            <Link href={`/leases/${lease.id}`} className="mt-3 inline-flex rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">Soma na saini mkataba</Link>
+          )}
+        </div>
+      ))}
     </>
   );
 }
