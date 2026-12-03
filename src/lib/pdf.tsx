@@ -1,5 +1,5 @@
 import React from 'react';
-import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
 import { tzs } from './format';
 
 const st = StyleSheet.create({
@@ -13,6 +13,10 @@ const st = StyleSheet.create({
   p: { lineHeight: 1.5, color: '#13201B' },
   sig: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 50 },
   sigBox: { width: '42%', borderTopWidth: 1, borderTopColor: '#13201B', paddingTop: 4, fontSize: 10 },
+  receiptSignatures: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 },
+  receiptSignatureBox: { width: '46%', borderTopWidth: 1, borderTopColor: '#13201B', paddingTop: 5 },
+  receiptSignatureImage: { width: '100%', height: 42, objectFit: 'contain' },
+  receiptSignatureLabel: { fontSize: 8, color: '#6B7A73', marginTop: 3 },
   foot: { position: 'absolute', bottom: 24, left: 40, right: 40, fontSize: 8, color: '#6B7A73', textAlign: 'center' }
 });
 const R = ({ a, b }: { a: string; b: string }) => <View style={st.row}><Text style={st.label}>{a}</Text><Text style={st.val}>{b}</Text></View>;
@@ -62,6 +66,18 @@ export function ReceiptDoc({ org, r }: { org: string; r: any }) {
         <R a="Njia ya malipo" b={String(p?.method ?? '')} />
         {p?.reference ? <R a="Namba ya muamala" b={p.reference} /> : null}
         <View style={[st.row, { borderBottomWidth: 0, marginTop: 8 }]}><Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 13 }}>Kiasi kilicholipwa</Text><Text style={{ fontFamily: 'Helvetica-Bold', fontSize: 13, color: '#0F6B4F' }}>{tzs(p?.amount)}</Text></View>
+        <View style={st.receiptSignatures}>
+          <View style={st.receiptSignatureBox}>
+            {p?.leases?.owner_signature ? <Image src={p.leases.owner_signature} style={st.receiptSignatureImage} /> : <Text style={st.receiptSignatureImage}>—</Text>}
+            <Text style={st.receiptSignatureLabel}>Saini ya mwenye nyumba</Text>
+            <Text style={st.receiptSignatureLabel}>{d(p?.leases?.signed_by_owner_at)}</Text>
+          </View>
+          <View style={st.receiptSignatureBox}>
+            {p?.leases?.tenant_signature ? <Image src={p.leases.tenant_signature} style={st.receiptSignatureImage} /> : <Text style={st.receiptSignatureImage}>—</Text>}
+            <Text style={st.receiptSignatureLabel}>Saini ya mpangaji</Text>
+            <Text style={st.receiptSignatureLabel}>{d(p?.leases?.signed_by_tenant_at)}</Text>
+          </View>
+        </View>
         <Text style={st.foot}>Asante. Risiti hii imetolewa na MakaziFlow.</Text>
       </Page>
     </Document>
