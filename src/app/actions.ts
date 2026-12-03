@@ -364,6 +364,7 @@ export async function requestSubscription(f: FormData) {
   fail(error);
   revalidatePath('/subscription');
   revalidatePath('/admin');
+  return { success: true };
 }
 
 export async function approveSubscription(f: FormData) {
