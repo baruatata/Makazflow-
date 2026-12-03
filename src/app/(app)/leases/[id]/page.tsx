@@ -14,7 +14,7 @@ export default async function LeasePage({ params }: { params: { id: string } }) 
   const staff = isStaff(profile.role);
   const [{ data: bal }, { data: rentSummary }] = await Promise.all([
     sb.from('lease_balances').select('balance,total_paid,total_due').eq('lease_id', l.id).single(),
-    sb.from('lease_payment_summary').select('months_paid,rent_paid,partial_credit,paid_through').eq('lease_id', l.id).single()
+    sb.from('lease_payment_summary').select('months_paid,rent_paid,partial_credit,paid_through,months_due,balance').eq('lease_id', l.id).single()
   ]);
   const canSign = ['draft', 'pending_signature'].includes(l.status) && ((staff && !l.signed_by_owner_at) || (!staff && !l.signed_by_tenant_at));
   const rows: [string, string][] = [
@@ -32,10 +32,11 @@ export default async function LeasePage({ params }: { params: { id: string } }) 
       {rentSummary && (
         <Card className="mt-3 flex flex-col gap-2.5">
           <div className="flex justify-between text-sm"><span className="text-muted">Miezi ya kodi iliyolipwa</span><strong>{rentSummary.months_paid} {rentSummary.months_paid === 1 ? 'mwezi' : 'miezi'}</strong></div>
+          <div className="flex justify-between text-sm"><span className="text-muted">Miezi iliyofikia muda wa kulipwa</span><strong>{rentSummary.months_due}</strong></div>
           <div className="flex justify-between text-sm"><span className="text-muted">Jumla ya kodi iliyolipwa</span><strong>{tzs(rentSummary.rent_paid)}</strong></div>
           <div className="flex justify-between text-sm"><span className="text-muted">Salio la malipo ya mwezi</span><strong>{tzs(rentSummary.partial_credit)}</strong></div>
           <div className="flex justify-between text-sm"><span className="text-muted">Imelipiwa hadi</span><strong>{rentSummary.months_paid > 0 ? fdate(rentSummary.paid_through, lang) : 'Bado'}</strong></div>
-          {bal && staff && <div className="flex justify-between border-t border-line pt-2 text-sm"><span className="text-muted">Deni la kodi</span><strong className={bal.balance > 0 ? 'text-danger' : 'text-success'}>{tzs(bal.balance)}</strong></div>}
+          <div className="flex justify-between border-t border-line pt-2 text-sm"><span className="text-muted">Deni / salio la kodi</span><strong className={rentSummary.balance > 0 ? "text-danger" : "text-success"}>{tzs(rentSummary.balance)}</strong></div>
         </Card>
       )}
       <h2 className="mb-3 mt-6 font-semibold">{t('signatures')}</h2>
