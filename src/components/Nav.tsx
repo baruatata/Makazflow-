@@ -18,11 +18,11 @@ export default function Nav({ items, unread }: { items: NavItem[]; unread: numbe
         <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-emerald-100/40">Menyu kuu</p>
         <nav className="flex flex-col gap-2">
           {items.map((i) => (
-            <Link key={i.href} href={i.href} className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-medium transition-all ${active(i.href) ? 'bg-white text-[#0F6B4F] shadow-lg shadow-black/10' : 'text-emerald-50/75 hover:bg-white/10 hover:text-white'}`}>
+            <Link key={i.href} href={i.href} className={`group flex items-center gap-3 rounded-2xl px-3.5 py-3.5 text-base font-semibold transition-all ${active(i.href) ? 'bg-white text-[#0F6B4F] shadow-lg shadow-black/10' : 'text-emerald-50/75 hover:bg-white/10 hover:text-white'}`}>
               <Icon name={i.icon} size={19} />{i.label}
             </Link>
           ))}
-          <Link href="/notifications" className="mt-3 flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-medium text-emerald-50/75 transition hover:bg-white/10 hover:text-white">
+          <Link href="/notifications" className="mt-3 flex items-center gap-3 rounded-2xl px-3.5 py-3.5 text-base font-semibold text-emerald-50/75 transition hover:bg-white/10 hover:text-white">
             <Icon name="bell" size={19} />Taarifa{unread > 0 && <span className="ml-auto rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{unread}</span>}
           </Link>
         </nav>
@@ -35,7 +35,7 @@ export default function Nav({ items, unread }: { items: NavItem[]; unread: numbe
         {items.map((i) => (
           <Link key={i.href} href={i.href} className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-1.5 transition ${active(i.href) ? 'bg-primary-soft text-primary' : 'text-muted'}`}>
             <Icon name={i.icon} size={21} />
-            <span className={`max-w-full truncate px-1 text-[10px] ${active(i.href) ? 'font-bold' : 'font-medium'}`}>{i.label}</span>
+            <span className={`max-w-full truncate px-1 text-xs ${active(i.href) ? 'font-bold' : 'font-medium'}`}>{i.label}</span>
           </Link>
         ))}
       </nav>
