@@ -19,3 +19,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .text-xs { font-size: .875rem; line-height: 1.35rem; }
   .text-sm { font-size: 1rem; line-height: 1.5rem; }
 }
+
+/* Prevent iOS Safari from auto-zooming when login/register fields receive focus. */
+html { -webkit-text-size-adjust: 100%; }
+.auth-form input,
+.auth-form select,
+.auth-form textarea { font-size: 16px !important; line-height: 1.5 !important; }

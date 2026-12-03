@@ -16,7 +16,7 @@ export default async function Register({ searchParams }: { searchParams: { error
         <div className="mb-6 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">MakaziFlow</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-[#14271F]">{t('create_account')}</h1></div><LangToggle /></div>
         <p className="mb-5 text-sm leading-6 text-muted">{t('register_hint')}</p>
         {searchParams.error && <p className="mb-4 rounded-2xl bg-danger-soft p-3 text-sm text-danger">{searchParams.error}</p>}
-        <form action={register} className="flex flex-col gap-4">
+        <form action={register} className="auth-form flex flex-col gap-4">
           <Select label={t('account_type')} name="org_type" options={[{ value: 'individual', label: 'Mmiliki binafsi' }, { value: 'company', label: 'Kampuni' }]} />
           <Field label={t('full_name')} name="full_name" required placeholder="Jina lako kamili" />
           <Field label={`${t('org_name')} (${t('optional')})`} name="org_name" />
