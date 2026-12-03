@@ -8,11 +8,12 @@ import Icon from '@/components/Icon';
 export default async function Portal() {
   const { sb, profile } = await requireProfile();
   const t = await getT(); const lang = getLang();
-  const { data: lease } = await sb.from('leases').select('id,status,end_date,billing_day,rent_amount,rooms(code,buildings(name))').in('status', ['active', 'pending_signature']).order('created_at', { ascending: false }).limit(1).maybeSingle();
-  const [{ data: bal }, { data: reqs }, { data: notes }] = await Promise.all([
+  const { data: lease } = await sb.from('leases').select('id,status,start_date,end_date,billing_day,rent_amount,rooms(code,buildings(name))').in('status', ['active', 'pending_signature']).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  const [{ data: bal }, { data: reqs }, { data: notes }, { data: rentSummary }] = await Promise.all([
     lease ? sb.from('lease_balances').select('balance').eq('lease_id', lease.id).single() : Promise.resolve({ data: null as any }),
     sb.from('maintenance_requests').select('id,category,status,created_at').order('created_at', { ascending: false }).limit(3),
-    sb.from('notifications').select('id,title,body').eq('user_id', profile.id).eq('kind', 'announcement').order('created_at', { ascending: false }).limit(1)
+    sb.from('notifications').select('id,title,body').eq('user_id', profile.id).eq('kind', 'announcement').order('created_at', { ascending: false }).limit(1),
+    lease ? sb.from('lease_payment_summary').select('months_paid,rent_paid,partial_credit,paid_through').eq('lease_id', lease.id).single() : Promise.resolve({ data: null as any })
   ]);
   const room: any = lease?.rooms;
   const quick = [{ href: lease ? `/leases/${lease.id}` : '/portal', icon: 'file', label: t('contract') }, { href: '/portal/payments', icon: 'receipt', label: t('receipts') }, { href: '/requests/new', icon: 'wrench', label: t('request_service') }];
@@ -27,6 +28,7 @@ export default async function Portal() {
           {lease.status === 'pending_signature' && <Link href={`/leases/${lease.id}`} className="mt-3 inline-block rounded-xl bg-white/15 px-4 py-2 text-sm font-semibold">{t('sign_contract')}</Link>}
         </div>
       )}
+      {lease && rentSummary && <Card className="mt-3 flex flex-col gap-2.5"><div className="flex justify-between text-sm"><span className="text-muted">Miezi ya kodi iliyolipwa</span><strong>{rentSummary.months_paid} {rentSummary.months_paid === 1 ? 'mwezi' : 'miezi'}</strong></div><div className="flex justify-between text-sm"><span className="text-muted">Imelipiwa hadi</span><strong>{rentSummary.months_paid > 0 ? fdate(rentSummary.paid_through, lang) : 'Bado'}</strong></div><div className="flex justify-between text-sm"><span className="text-muted">Salio la malipo ya mwezi</span><strong>{tzs(rentSummary.partial_credit)}</strong></div></Card>}
       <div className="mt-4 grid grid-cols-3 gap-3">
         {quick.map((q) => (
           <Link key={q.label} href={q.href}><Card className="flex flex-col items-center gap-2 !px-2 py-4 text-center">
