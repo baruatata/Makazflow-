@@ -1,5 +1,5 @@
 import React from 'react';
-import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
+import { Document, Page, Text, View, Image, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
 import { notFound } from 'next/navigation';
 import { requireProfile } from '@/lib/auth';
 
@@ -78,11 +78,11 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       React.createElement(View, { style: styles.signatures },
         React.createElement(View, { style: styles.signatureBox },
           React.createElement(Text, { style: styles.signName }, 'Saini ya mwenye nyumba'),
-          lease.owner_signature ? React.createElement(ImageSafe, { src: lease.owner_signature }) : React.createElement(Text, {}, 'Bado hajasaini')
+          lease.owner_signature ? React.createElement(Image, { src: lease.owner_signature, style: styles.signImage }) : React.createElement(Text, {}, 'Bado hajasaini')
         ),
         React.createElement(View, { style: styles.signatureBox },
           React.createElement(Text, { style: styles.signName }, 'Saini ya mpangaji'),
-          lease.tenant_signature ? React.createElement(ImageSafe, { src: lease.tenant_signature }) : React.createElement(Text, {}, 'Bado hajasaini')
+          lease.tenant_signature ? React.createElement(Image, { src: lease.tenant_signature, style: styles.signImage }) : React.createElement(Text, {}, 'Bado hajasaini')
         )
       ),
       React.createElement(Text, { style: styles.footer }, 'Imetengenezwa kupitia MakaziFlow • Hifadhi nakala hii kwa kumbukumbu zako')
@@ -96,8 +96,4 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       'Cache-Control': 'private, no-store'
     }
   });
-}
-
-function ImageSafe({ src }: { src: string }) {
-  return React.createElement('img' as any, { src, style: styles.signImage });
 }
