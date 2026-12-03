@@ -15,17 +15,12 @@ begin
       insert into public.notifications(org_id,user_id,kind,title,body)
       select new.org_id,v_profile,'contract_signature_required',
              'Mkataba unahitaji saini yako',
-             'Mwenye nyumba amekuandalia mkataba. Fungua sehemu ya Mikataba ili usome na kusaini.'
+             'Mkataba ' || new.id::text || ' unasubiri saini yako. Fungua sehemu ya Mikataba ili usome na kusaini.'
       where not exists (
         select 1 from public.notifications n
         where n.user_id=v_profile and n.kind='contract_signature_required'
           and n.body like '%' || new.id::text || '%'
       );
-      update public.notifications
-         set body = 'Mkataba ' || new.id::text || ' unasubiri saini yako. Fungua sehemu ya Mikataba ili usome na kusaini.'
-       where user_id=v_profile and kind='contract_signature_required'
-         and created_at=(select max(created_at) from public.notifications
-                          where user_id=v_profile and kind='contract_signature_required');
     end if;
   end if;
   return new;
