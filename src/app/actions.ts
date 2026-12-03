@@ -353,6 +353,7 @@ export async function requestSubscription(f: FormData) {
   const { data: pkg, error: pkgError } = await sb.from('package_catalog')
     .select('id,price_tzs').eq('id', packageId).eq('active', true).single();
   fail(pkgError);
+  if (!pkg) throw new Error('Kifurushi hakipatikani.');
   if (Number(pkg.price_tzs) > 0 && !reference) throw new Error('Weka namba ya muamala baada ya kufanya malipo.');
   const { error } = await sb.from('subscription_requests').insert({
     org_id: profile.org_id, package_id: packageId, payment_reference: reference || null
@@ -373,6 +374,7 @@ export async function approveSubscription(f: FormData) {
   const { data: pkg, error: packageError } = await sb.from('package_catalog')
     .select('duration_days').eq('id', request.package_id).single();
   fail(packageError);
+  if (!pkg) throw new Error('Kifurushi hakipatikani.');
   const { data: current } = await sb.from('org_subscriptions')
     .select('ends_at,status').eq('org_id', request.org_id).maybeSingle();
   const now = new Date();
