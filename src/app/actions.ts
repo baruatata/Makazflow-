@@ -19,8 +19,6 @@ export async function login(f: FormData) {
 }
 export async function register(f: FormData) {
   const sb = createClient();
-  // Always send confirmation links to the canonical production domain.
-  // Do not derive this from request headers or localhost environment values.
   const siteOrigin = 'https://makaziflow.vercel.app';
   const email = s(f, 'email').toLowerCase();
   const accountType = s(f, 'org_type');
@@ -142,10 +140,10 @@ export async function createLease(f: FormData) {
   const { data, error } = await sb.from('leases').insert({
     org_id: profile.org_id, room_id: s(f, 'room_id'), tenant_id: s(f, 'tenant_id'), start_date: start,
     end_date: addMonths(start, Math.max(1, n(f, 'months'))), rent_amount: n(f, 'rent'), deposit_amount: n(f, 'deposit'),
-    billing_day: Math.min(28, Math.max(1, n(f, 'billing_day') || 5)), terms: s(f, 'terms'), status: 'pending_signature', created_by: profile.id
+    billing_day: Math.min(28, Math.max(1, n(f, 'billing_day') || 5)), terms: s(f, 'terms'), status: 'draft', created_by: profile.id
   }).select('id').single();
   fail(error);
-  redirect(`/leases/${data!.id}`);
+  redirect(`/payments/new?lease=${data!.id}&next=contract`);
 }
 export async function signLease(f: FormData) {
   const { sb } = await requireProfile();
@@ -165,11 +163,13 @@ export async function endLease(f: FormData) {
 /* ---------- Malipo ---------- */
 export async function recordPayment(f: FormData) {
   const { sb, profile } = await requireStaff();
+  const leaseId = s(f, 'lease_id');
   fail((await sb.from('payments').insert({
-    org_id: profile.org_id, lease_id: s(f, 'lease_id'), amount: n(f, 'amount'), paid_on: s(f, 'paid_on'),
+    org_id: profile.org_id, lease_id: leaseId, amount: n(f, 'amount'), paid_on: s(f, 'paid_on'),
     payment_type: s(f, 'payment_type') || 'rent', method: s(f, 'method'), reference: s(f, 'reference') || null, status: 'confirmed'
   })).error);
-  redirect('/payments');
+  revalidatePath(`/leases/${leaseId}`);
+  redirect(`/leases/${leaseId}`);
 }
 export async function setPaymentStatus(f: FormData) {
   const { sb } = await requireStaff();
@@ -187,7 +187,7 @@ export async function createRequest(f: FormData) {
   const paths: string[] = [];
   for (const file of f.getAll('photos')) {
     if (file instanceof File && file.size > 0 && paths.length < 3) {
-      const path = `${profile.org_id}/${t!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.\-]/g, '_')}`;
+      const path = `${profile.org_id}/${t!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\\w.\\-]/g, '_')}`;
       fail((await sb.storage.from('maintenance').upload(path, file, { contentType: file.type })).error);
       paths.push(path);
     }
