@@ -20,13 +20,13 @@ export default async function LeasePage({ params }: { params: { id: string } }) 
   ]);
   const canSign = ['draft', 'pending_signature'].includes(l.status) && ((staff && !l.signed_by_owner_at) || (!staff && !l.signed_by_tenant_at));
   const rows: [string, string][] = [
-    [t('tenant'), l.tenants?.full_name], [t('room'), `${l.rooms?.code} — ${l.rooms?.buildings?.name}`],
+    [t('tenant'), l.tenants?.full_name], ['Namba ya mkataba', `MF-${l.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`], [t('room'), `${l.rooms?.code} — ${l.rooms?.buildings?.name}`],
     [t('rent'), `${tzs(l.rent_amount)} / ${t('month')}`], [t('deposit'), tzs(l.deposit_amount)],
     [t('period'), `${fdate(l.start_date, lang)} – ${fdate(l.end_date, lang)}`], [t('billing_day'), String(l.billing_day)]
   ];
   return (
     <>
-      <PageHeader title={t('contract')} sub={`${l.rooms?.code} • ${l.rooms?.buildings?.name}`} back={staff ? '/leases' : '/portal'} action={<Chip tone={leaseTone(l.status)}>{t(l.status)}</Chip>} />
+      <PageHeader title={t('contract')} sub={`MF-${l.id.replace(/-/g, '').slice(0, 6).toUpperCase()} • ${l.rooms?.buildings?.name}`} back={staff ? '/leases' : '/portal'} action={<Chip tone={leaseTone(l.status)}>{t(l.status)}</Chip>} />
       <Card className="flex flex-col gap-2.5">
         {rows.map(([a, b]) => <div key={a} className="flex justify-between gap-4 text-sm"><span className="text-muted">{a}</span><span className="text-right font-semibold">{b}</span></div>)}
         {l.terms && <p className="mt-2 border-t border-line pt-3 text-sm text-muted">{l.terms}</p>}
@@ -49,6 +49,7 @@ export default async function LeasePage({ params }: { params: { id: string } }) 
       <div className="mt-6 flex flex-col gap-3">
         {canSign && <SignaturePad leaseId={l.id} />}
         {staff && !l.signed_by_tenant_at && ['draft','pending_signature'].includes(l.status) && <WhatsAppSignLink leaseId={l.id} phone={l.tenants?.phone ?? ''} tenantName={l.tenants?.full_name ?? 'Mpangaji'} />}
+        {staff && l.signed_by_tenant_at && <p className="rounded-xl bg-success-soft px-4 py-3 text-sm font-semibold text-success">Mpangaji amesaini. Pakua nakala ya mkataba hapa chini, kisha itume kwa mpangaji kupitia WhatsApp.</p>}
         <a href={`/api/leases/${l.id}/contract`} target="_blank" className="rounded-2xl border border-line bg-white py-3.5 text-center text-[15px] font-semibold">{t('download_pdf')}</a>
         {staff && l.status === 'active' && <form action={endLease}><input type="hidden" name="id" value={l.id} /><SubmitButton variant="danger">{t('end_lease')}</SubmitButton></form>}
       </div>
