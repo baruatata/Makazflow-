@@ -14,6 +14,7 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
   const [buildingName, setBuildingName] = useState('');
   const [tenantId, setTenantId] = useState('');
   const [tenantName, setTenantName] = useState('');
+  const [tenantPhone, setTenantPhone] = useState('');
   const [leaseId, setLeaseId] = useState('');
   const [selectedRoom, setSelectedRoom] = useState(initialRooms[0]?.id ?? '');
   const [rent, setRent] = useState(String(initialRooms[0]?.rent_amount ?? ''));
@@ -73,7 +74,7 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
       <h2 className="mb-1 text-xl font-bold">Hatua ya 2: Sajili mpangaji</h2>
       <p className="mb-5 text-base leading-6 text-muted">Jaza taarifa za mpangaji atakayepangishwa kwenye nyumba hii.</p>
       <form className="flex flex-col gap-4" onSubmit={e => run(e, wizardCreateTenant, (r, data) => {
-        setTenantId(r.tenantId); setTenantName(String(data.get('full_name') || '')); setStep(2);
+        setTenantId(r.tenantId); setTenantName(String(data.get('full_name') || '')); setTenantPhone(String(data.get('phone') || '')); setStep(2);
       })}>
         <label className={label}>Jina kamili<input name="full_name" required className={field} /></label>
         <label className={label}>Namba ya simu<input name="phone" type="tel" required className={field} /></label>
@@ -125,7 +126,7 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
         <p><strong>Kodi iliyorekodiwa:</strong> TSh {Number(paymentAmount || 0).toLocaleString('en-US')}</p>
         <p><strong>Namba ya mkataba:</strong> {leaseId}</p>
       </div>
-      <p className="mt-4 rounded-xl bg-accent-soft p-4 text-sm leading-6 text-accent-text">Saini ya mwenye nyumba itahifadhiwa hapa. Kisha tengeneza kiungo salama ili mpangaji asaini kwenye simu yake. Risiti hutolewa baada ya saini zote mbili.</p>
+      <p className="mt-4 rounded-xl bg-accent-soft p-4 text-sm leading-6 text-accent-text">Saini ya mwenye nyumba itahifadhiwa hapa. Baada ya hapo pakua PDF au mtumie mpangaji kupitia WhatsApp pamoja na kiungo salama cha kusaini. Mpangaji hahitaji akaunti.</p>
       <button onClick={() => setStep(4)} className={`${button} mt-4`}>Endelea kwenye saini</button>
     </section>}
 
@@ -134,15 +135,16 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
       <p className="mb-4 text-base leading-6 text-muted">Mwenye nyumba asaini kwa kidole kwenye sehemu hii.</p>
       <SignaturePad leaseId={leaseId} />
       <div className="mt-5 border-t border-line pt-5">
-        <p className="mb-3 text-base font-semibold">Mwalike mpangaji asaini</p>
+        <p className="mb-3 text-base font-semibold">Mkataba wa PDF na saini ya mpangaji</p>
         <button disabled={busy} onClick={async () => {
           setBusy(true); setError('');
           try { const data = new FormData(); data.set('lease_id', leaseId); const result = await createWhatsAppSigningLink(data); setSignUrl(result.url); }
           catch (e: any) { setError(e?.message || 'Imeshindikana kutengeneza kiungo cha saini.'); }
           finally { setBusy(false); }
         }} className={button}>{busy ? 'Inatengeneza kiungo...' : 'Tengeneza kiungo cha saini ya mpangaji'}</button>
-        {signUrl && <a target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Habari ${tenantName}, tafadhali fungua kiungo hiki usome mkataba na usaini kwa kidole: ${signUrl}`)}`} className="mt-3 block rounded-xl bg-[#128C4A] px-4 py-4 text-center text-base font-bold text-white">Tuma kiungo kwa WhatsApp</a>}
-        {signUrl && <p className="mt-3 break-all rounded-xl bg-neutral p-3 text-sm">{signUrl}</p>}
+        {signUrl && <a target="_blank" rel="noreferrer" href={`/api/leases/${leaseId}/contract`} className="mt-3 block rounded-xl border border-line bg-white px-4 py-4 text-center text-base font-bold text-primary">Pakua mkataba wa PDF</a>}
+        {signUrl && <a target="_blank" rel="noreferrer" href={`https://wa.me/${tenantPhone.replace(/[^0-9]/g, '').replace(/^0/, '255')}?text=${encodeURIComponent(`Habari ${tenantName}, nimekukutumia mkataba wako wa upangaji. Fungua PDF hapa: ${window.location.origin}/api/leases/${leaseId}/contract . Baada ya kuusoma, weka saini yako ya kidijitali hapa: ${signUrl}. Huhitaji kufungua akaunti.`)}`} className="mt-3 block rounded-xl bg-[#128C4A] px-4 py-4 text-center text-base font-bold text-white">Tuma PDF na kiungo cha kusaini kwa WhatsApp</a>}
+        {signUrl && <p className="mt-3 break-all rounded-xl bg-neutral p-3 text-sm">Kiungo cha kusaini: {signUrl}</p>}
       </div>
       <p className="mt-4 rounded-xl bg-accent-soft p-4 text-sm leading-6 text-accent-text">Mkataba utaanza kutumika baada ya saini za pande zote mbili. Risiti itapatikana baada ya uthibitisho wa saini zote.</p>
     </section>}
