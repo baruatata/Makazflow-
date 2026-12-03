@@ -52,7 +52,7 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
     {step === 0 && <section className="rounded-2xl bg-white p-5 shadow-card">
       <h2 className="mb-1 text-xl font-bold">Hatua ya 1: Sajili nyumba</h2>
       <p className="mb-5 text-base leading-6 text-muted">Anza kwa kuweka taarifa za nyumba na vyumba vyake. Mfumo utakupeleka hatua inayofuata bila kufungua ukurasa mwingine.</p>
-      <form className="flex flex-col gap-4" onSubmit={e => run(e, wizardCreateBuilding, r => {
+      <form className="flex flex-col gap-4" onSubmit={e => run(e, wizardCreateBuilding, (r, data) => {
         setBuildingName(r.buildingName); setBuildingAddress(String(data.get('address') || '')); setRooms(r.rooms); setSelectedRoom(r.rooms[0]?.id ?? '');
         setRent(String(r.rooms[0]?.rent_amount ?? '')); setStep(1);
       })}>
