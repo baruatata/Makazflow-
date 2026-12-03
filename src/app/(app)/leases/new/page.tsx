@@ -15,7 +15,7 @@ export default async function NewLease() {
   const first: any = (rooms ?? [])[0];
   return (
     <>
-      <PageHeader title={t('new_lease')} back="/leases" />
+      <PageHeader title="Hatua ya 2: Taarifa za upangaji" sub="Chagua mpangaji na chumba. Hatua hii inaandaa rekodi ya upangaji; malipo yatarekodiwa kabla ya kusaini mkataba." back="/tenants" />
       <form action={createLease} className="flex flex-col gap-3.5">
         <Select label={t('tenant')} name="tenant_id" options={(tenants ?? []).map((x: any) => ({ value: x.id, label: x.full_name }))} />
         <Select label={t('room')} name="room_id" options={(rooms ?? []).map((r: any) => ({ value: r.id, label: `${r.buildings?.name} — ${r.code} (${tzs(r.rent_amount)})` }))} />
@@ -27,8 +27,8 @@ export default async function NewLease() {
           <Field label={t('billing_day')} name="billing_day" type="number" min={1} defaultValue={5} />
         </div>
         <TextArea label={t('terms')} name="terms" placeholder={t('terms_placeholder')} />
-        <p className="rounded-xl bg-accent-soft p-3 text-xs text-accent-text">{t('legal_notice')}</p>
-        <SubmitButton>{t('create_lease')}</SubmitButton>
+        <p className="rounded-xl bg-accent-soft p-3 text-xs text-accent-text">Baada ya kuhifadhi taarifa hizi, utaelekezwa kurekodi kodi au amana. Unaweza pia kuendelea bila malipo ya mwanzo ikiwa mmekubaliana kulipa baadaye.</p>
+        <SubmitButton>Endelea kwenye malipo</SubmitButton>
       </form>
     </>
   );
