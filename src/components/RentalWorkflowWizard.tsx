@@ -96,7 +96,7 @@ export default function RentalWorkflowWizard({ initialRooms = [] }: { initialRoo
         payment.set('reference', String(data.get('reference') || ''));
         await wizardRecordPayment(payment);
         return lease;
-      }, r => { setLeaseId(r.leaseId); setPaymentAmount(String((e.currentTarget as HTMLFormElement).elements.namedItem('amount')?.value || '')); setStep(3); })}>
+      }, (r, data) => { setLeaseId(r.leaseId); setPaymentAmount(String(data.get('amount') || '')); setStep(3); })}>
         <input type="hidden" name="tenant_id" value={tenantId} />
         <label className={label}>Chumba<select name="room_id" required value={selectedRoom} onChange={e => { setSelectedRoom(e.target.value); const room = rooms.find(x => x.id === e.target.value); if (room) setRent(String(room.rent_amount)); }} className={field}>{rooms.map(room => <option key={room.id} value={room.id}>{room.building_name} — {room.code}</option>)}</select></label>
         <div className="grid grid-cols-2 gap-3">
