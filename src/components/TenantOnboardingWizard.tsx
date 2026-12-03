@@ -17,9 +17,9 @@ export default function TenantOnboardingWizard({ rooms }: { rooms: Room[] }) {
   const [rent, setRent] = useState(String(rooms[0]?.rent_amount ?? ''));
   const [paymentDone, setPaymentDone] = useState(false);
 
-  async function run(event: React.FormEvent<HTMLFormElement>, action: (data: FormData) => Promise<any>, done: (result: any) => void) {
+  async function run(event: React.FormEvent<HTMLFormElement>, action: (data: FormData) => Promise<any>, done: (result: any, data: FormData) => void) {
     event.preventDefault(); setBusy(true); setError('');
-    try { const result = await action(new FormData(event.currentTarget)); done(result); }
+    try { const result = await action(new FormData(event.currentTarget)); done(result, new FormData(event.currentTarget)); }
     catch (e: any) { setError(e?.message || 'Imeshindikana kuhifadhi taarifa. Tafadhali jaribu tena.'); }
     finally { setBusy(false); }
   }
@@ -38,7 +38,7 @@ export default function TenantOnboardingWizard({ rooms }: { rooms: Room[] }) {
     {step === 0 && <section className="rounded-2xl bg-white p-4 shadow-card">
       <h2 className="mb-1 text-lg font-bold">Hatua ya 1: Sajili mpangaji</h2>
       <p className="mb-4 text-sm text-muted">Weka taarifa za mpangaji. Mfumo utaendelea na hatua inayofuata bila kutoka ukurasa huu.</p>
-      <form className="flex flex-col gap-3" onSubmit={e => run(e, createTenant, r => { setTenantId(r.tenantId); setTenantName(String(new FormData(e.currentTarget).get('full_name') || '')); setStep(1); })}>
+      <form className="flex flex-col gap-3" onSubmit={e => run(e, createTenant, (r, data) => { setTenantId(r.tenantId); setTenantName(String(data.get('full_name') || '')); setStep(1); })}>
         <label className="text-xs text-muted">Jina kamili<input name="full_name" required className="mt-1 w-full rounded-xl border border-line px-3 py-3 text-sm" /></label>
         <label className="text-xs text-muted">Namba ya simu<input name="phone" type="tel" required className="mt-1 w-full rounded-xl border border-line px-3 py-3 text-sm" /></label>
         <label className="text-xs text-muted">Barua pepe (si lazima)<input name="email" type="email" className="mt-1 w-full rounded-xl border border-line px-3 py-3 text-sm" /></label>
