@@ -1,4 +1,3 @@
--- Calculate monthly rent due dynamically; this does not depend on a cron job.
 create or replace view public.lease_payment_summary
 with (security_invoker = true) as
 select l.id as lease_id,
@@ -34,9 +33,9 @@ left join lateral (
 create or replace view public.lease_balances
 with (security_invoker = true) as
 select lease_id, org_id, tenant_id, room_id,
-       rent_due as total_due,
-       rent_paid as total_paid,
-       balance
+       rent_due::numeric as total_due,
+       rent_paid::numeric as total_paid,
+       balance::numeric as balance
 from (
   select s.lease_id, s.org_id, s.tenant_id, l.room_id,
          s.rent_due, s.rent_paid, s.balance
