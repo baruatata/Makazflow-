@@ -408,3 +408,45 @@ export async function rejectSubscription(f: FormData) {
   revalidatePath('/admin');
   revalidatePath('/subscription');
 }
+
+
+export async function adminDeleteOrganization(f: FormData) {
+  const { sb, profile } = await requireProfile();
+  if (profile.role !== 'admin') throw new Error('Huna ruhusa.');
+  const orgId = s(f, 'org_id');
+  if (!orgId) throw new Error('Akaunti haijachaguliwa.');
+  const { error } = await sb.rpc('admin_delete_organization', { p_org_id: orgId });
+  fail(error);
+  revalidatePath('/admin');
+}
+
+export async function adminSetPackageActive(f: FormData) {
+  const { sb, profile } = await requireProfile();
+  if (profile.role !== 'admin') throw new Error('Huna ruhusa.');
+  const packageId = s(f, 'package_id');
+  const active = s(f, 'active') === 'true';
+  fail((await sb.from('package_catalog').update({ active }).eq('id', packageId)).error);
+  revalidatePath('/admin');
+  revalidatePath('/subscription');
+}
+
+export async function adminAssignPackage(f: FormData) {
+  const { sb, profile } = await requireProfile();
+  if (profile.role !== 'admin') throw new Error('Huna ruhusa.');
+  const orgId = s(f, 'org_id');
+  const packageId = s(f, 'package_id');
+  const { data: pkg, error: packageError } = await sb.from('package_catalog')
+    .select('duration_days').eq('id', packageId).single();
+  fail(packageError);
+  if (!pkg) throw new Error('Kifurushi hakipatikani.');
+  const now = new Date();
+  const ends = new Date(now.getTime() + Number(pkg.duration_days) * 86400000);
+  fail((await sb.from('org_subscriptions').upsert({
+    org_id: orgId, package_id: packageId, starts_at: now.toISOString(),
+    ends_at: ends.toISOString(), status: 'active', approved_by: profile.id,
+    updated_at: now.toISOString()
+  })).error);
+  fail((await sb.from('organizations').update({ suspended: false }).eq('id', orgId)).error);
+  revalidatePath('/admin');
+  revalidatePath('/subscription');
+}
