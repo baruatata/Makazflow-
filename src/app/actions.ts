@@ -321,3 +321,28 @@ export async function signLeaseByWhatsAppLink(f: FormData) {
   fail(error);
   return { status: data };
 }
+
+/* ---------- Usajili wa nyumba ndani ya mchakato mmoja ---------- */
+export async function wizardCreateBuilding(f: FormData) {
+  const { sb, profile } = await requireStaff();
+  const { data: building, error } = await sb.from('buildings').insert({
+    org_id: profile.org_id, name: s(f, 'name'), address: s(f, 'address'),
+    city: s(f, 'city'), kind: s(f, 'kind')
+  }).select('id,name').single();
+  fail(error);
+  const count = Math.min(Math.max(Math.floor(n(f, 'room_count')), 1), 300);
+  const prefix = s(f, 'prefix').toUpperCase();
+  const rooms = Array.from({ length: count }, (_, i) => ({
+    org_id: profile.org_id, building_id: building!.id,
+    code: `${prefix}${i + 1}`, rent_amount: n(f, 'rent'), deposit_amount: n(f, 'deposit')
+  }));
+  const { data: createdRooms, error: roomError } = await sb.from('rooms').insert(rooms)
+    .select('id,code,rent_amount');
+  fail(roomError);
+  revalidatePath('/buildings');
+  revalidatePath('/workflow');
+  return { buildingName: building!.name, rooms: (createdRooms ?? []).map(room => ({
+    id: room.id, code: room.code, rent_amount: Number(room.rent_amount),
+    building_name: building!.name
+  })) };
+}
