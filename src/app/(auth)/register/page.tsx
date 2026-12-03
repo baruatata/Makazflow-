@@ -14,10 +14,10 @@ export default async function Register({ searchParams }: { searchParams: { error
       <section className="relative my-auto w-full max-w-md rounded-[30px] border border-white bg-white/95 p-6 shadow-[0_24px_80px_rgba(16,43,35,.12)] sm:p-9">
         <div className="mb-6 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-primary">MakaziFlow</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-[#14271F]">{t('create_account')}</h1></div><LangToggle /></div>
         <p className="mb-5 text-sm leading-6 text-muted">{t('register_hint')}</p>
-        <p className="mb-5 rounded-2xl bg-primary-soft/70 p-3 text-xs leading-5 text-primary">Mpangaji achague aina ya akaunti “Mpangaji” na atumie email ileile ambayo mmiliki ameweka kwenye taarifa zake na kumtumia mwaliko.</p>
+        <p className="mb-5 rounded-2xl bg-primary-soft/70 p-3 text-sm leading-6 text-primary">Akaunti ya MakaziFlow ni ya mwenye nyumba au msimamizi wa kampuni. Mpangaji hasajili akaunti; mwenye nyumba humuingiza na kumtumia mkataba.</p>
         {searchParams.error && <p className="mb-4 rounded-2xl bg-danger-soft p-3 text-sm text-danger">{searchParams.error}</p>}
         <form action={register} className="flex flex-col gap-4">
-          <Select label={t('account_type')} name="org_type" options={[{ value: 'individual', label: 'Mmiliki binafsi' }, { value: 'company', label: 'Kampuni' }, { value: 'tenant', label: 'Mpangaji' }]} />
+          <Select label={t('account_type')} name="org_type" options={[{ value: 'individual', label: 'Mmiliki binafsi' }, { value: 'company', label: 'Kampuni' }]} />
           <Field label={t('full_name')} name="full_name" required placeholder="Jina lako kamili" />
           <Field label={`${t('org_name')} (${t('optional')})`} name="org_name" />
           <Field label={t('phone')} name="phone" type="tel" placeholder="+255 7XX XXX XXX" />
