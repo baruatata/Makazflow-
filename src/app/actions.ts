@@ -187,7 +187,7 @@ export async function createRequest(f: FormData) {
   const paths: string[] = [];
   for (const file of f.getAll('photos')) {
     if (file instanceof File && file.size > 0 && paths.length < 3) {
-      const path = `${profile.org_id}/${t!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\\w.\\-]/g, '_')}`;
+      const path = `${profile.org_id}/${t!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, '_')}`;
       fail((await sb.storage.from('maintenance').upload(path, file, { contentType: file.type })).error);
       paths.push(path);
     }
