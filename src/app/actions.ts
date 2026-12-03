@@ -90,7 +90,7 @@ export async function createTenant(f: FormData) {
   }).select('id').single();
   fail(error);
   if (email) await sendMakaziEmail(email, `Karibu MakaziFlow, ${fullName}`, `<p>Habari ${fullName},</p><p>Taarifa zako zimeongezwa kwenye MakaziFlow. Mwenye nyumba akishakutumia mwaliko, unaweza kufungua akaunti yako na kufuatilia mkataba na malipo.</p><p>Asante kutumia MakaziFlow.</p>`);
-  redirect(`/leases/new?tenant=${tenant!.id}`);
+  return { tenantId: tenant!.id };
 }
 
 
@@ -148,7 +148,7 @@ export async function createLease(f: FormData) {
     billing_day: Math.min(28, Math.max(1, n(f, 'billing_day') || 5)), terms: s(f, 'terms'), status: 'draft', created_by: profile.id
   }).select('id').single();
   fail(error);
-  redirect(`/payments/new?lease=${data!.id}&next=contract`);
+  return { leaseId: data!.id };
 }
 export async function signLease(f: FormData) {
   const { sb } = await requireProfile();
@@ -191,7 +191,7 @@ export async function recordPayment(f: FormData) {
   const tenant = (lease as any)?.tenants;
   if (tenant?.email) await sendMakaziEmail(tenant.email, 'Malipo yamethibitishwa — MakaziFlow', `<p>Habari ${tenant.full_name},</p><p>Malipo yako ya TSh ${amount.toLocaleString('en-US')} yamepokelewa na kuthibitishwa.</p><p>Unaweza kuona risiti yako ndani ya MakaziFlow.</p>`);
   revalidatePath(`/leases/${leaseId}`);
-  redirect(`/leases/${leaseId}`);
+  return { success: true, leaseId };
 }
 export async function setPaymentStatus(f: FormData) {
   const { sb } = await requireStaff();
