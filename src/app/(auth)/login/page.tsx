@@ -9,21 +9,26 @@ import LangToggle from '@/components/LangToggle';
 export default async function Login({ searchParams }: { searchParams: { error?: string; msg?: string } }) {
   const t = await getT();
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-6 py-10">
-      <div className="flex justify-end"><LangToggle /></div>
-      <div className="flex flex-col items-center gap-2 py-4">
-        <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-primary text-white"><Icon name="building" size={36} /></div>
-        <h1 className="text-3xl font-bold">MakaziFlow</h1>
-        <p className="text-sm text-muted">{t('tagline')}</p>
-      </div>
-      {searchParams.msg === 'check_email' && <p className="rounded-xl bg-success-soft p-3 text-sm text-success">{t('check_email')}</p>}
-      {searchParams.error && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{searchParams.error}</p>}
-      <form action={login} className="flex flex-col gap-3.5">
-        <Field label={t('email')} name="email" type="email" required />
-        <Field label={t('password')} name="password" type="password" required />
-        <SubmitButton>{t('login')}</SubmitButton>
-      </form>
-      <p className="text-center text-sm text-muted">{t('no_account')} <Link href="/register" className="font-semibold text-primary">{t('register')}</Link></p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F1F6F2] px-5 py-10">
+      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-amber-100/70 blur-3xl" />
+      <section className="relative w-full max-w-md rounded-[30px] border border-white bg-white/95 p-6 shadow-[0_24px_80px_rgba(16,43,35,.12)] sm:p-9">
+        <div className="mb-8 flex justify-end"><LangToggle /></div>
+        <div className="mb-8 flex flex-col items-center text-center">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-[22px] bg-[#102B23] text-white shadow-xl shadow-emerald-950/20"><Icon name="building" size={31} /></div>
+          <h1 className="text-3xl font-bold tracking-tight text-[#14271F]">MakaziFlow</h1>
+          <p className="mt-2 text-sm text-muted">{t('tagline')}</p>
+        </div>
+        <div className="mb-5"><h2 className="text-xl font-bold text-ink">Karibu tena</h2><p className="mt-1 text-sm text-muted">Ingia kwenye akaunti yako kuendelea.</p></div>
+        {searchParams.msg === 'check_email' && <p className="mb-4 rounded-2xl bg-success-soft p-3 text-sm text-success">{t('check_email')}</p>}
+        {searchParams.error && <p className="mb-4 rounded-2xl bg-danger-soft p-3 text-sm text-danger">{searchParams.error}</p>}
+        <form action={login} className="flex flex-col gap-4">
+          <Field label={t('email')} name="email" type="email" required placeholder="jina@email.com" />
+          <Field label={t('password')} name="password" type="password" required placeholder="Weka nenosiri lako" />
+          <SubmitButton>{t('login')}</SubmitButton>
+        </form>
+        <p className="mt-6 text-center text-sm text-muted">{t('no_account')} <Link href="/register" className="font-bold text-primary hover:underline">{t('register')}</Link></p>
+      </section>
     </main>
   );
 }
