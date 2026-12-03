@@ -6,6 +6,7 @@ import { fdate, tzs } from '@/lib/format';
 import { Card, Chip, PageHeader, leaseTone } from '@/components/ui';
 import SubmitButton from '@/components/SubmitButton';
 import SignaturePad from '@/components/SignaturePad';
+import WhatsAppSignLink from '@/components/WhatsAppSignLink';
 
 export default async function LeasePage({ params }: { params: { id: string } }) {
   const { sb, profile } = await requireProfile();
@@ -47,6 +48,7 @@ export default async function LeasePage({ params }: { params: { id: string } }) 
       </div>
       <div className="mt-6 flex flex-col gap-3">
         {canSign && <SignaturePad leaseId={l.id} />}
+        {staff && !l.signed_by_tenant_at && ['draft','pending_signature'].includes(l.status) && <WhatsAppSignLink leaseId={l.id} phone={l.tenants?.phone ?? ''} tenantName={l.tenants?.full_name ?? 'Mpangaji'} />}
         <a href={`/api/leases/${l.id}/contract`} target="_blank" className="rounded-2xl border border-line bg-white py-3.5 text-center text-[15px] font-semibold">{t('download_pdf')}</a>
         {staff && l.status === 'active' && <form action={endLease}><input type="hidden" name="id" value={l.id} /><SubmitButton variant="danger">{t('end_lease')}</SubmitButton></form>}
       </div>
