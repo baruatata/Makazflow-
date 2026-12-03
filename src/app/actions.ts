@@ -199,7 +199,7 @@ export async function setPaymentStatus(f: FormData) {
   const { data: previous } = await sb.from('payments').select('status,amount,leases(tenants(full_name,email))').eq('id', id).single();
   fail((await sb.from('payments').update({ status }).eq('id', id)).error);
   const tenant = (previous as any)?.leases?.tenants;
-  if (status === 'confirmed' && previous?.status !== 'confirmed' && tenant?.email) {
+  if (previous && status === 'confirmed' && previous.status !== 'confirmed' && tenant?.email) {
     await sendMakaziEmail(tenant.email, 'Malipo yamethibitishwa — MakaziFlow', `<p>Habari ${tenant.full_name},</p><p>Malipo yako ya TSh ${Number(previous.amount).toLocaleString('en-US')} yamethibitishwa.</p><p>Risiti yako inapatikana ndani ya MakaziFlow.</p>`);
   }
   revalidatePath('/payments');
@@ -215,7 +215,7 @@ export async function createRequest(f: FormData) {
   const paths: string[] = [];
   for (const file of f.getAll('photos')) {
     if (file instanceof File && file.size > 0 && paths.length < 3) {
-      const path = `${profile.org_id}/${t!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, '_')}`;
+      const path = `${profile.org_id}/${t!.id}/${crypto.randomUUID()}-${file.name.replace(/[^\\w.-]/g, '_')}`;
       fail((await sb.storage.from('maintenance').upload(path, file, { contentType: file.type })).error);
       paths.push(path);
     }
