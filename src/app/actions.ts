@@ -294,3 +294,17 @@ export async function wizardRecordPayment(f: FormData) {
   revalidatePath(`/leases/${leaseId}`);
   return { success: true };
 }
+
+
+/* ---------- Kiungo salama cha kusaini kupitia WhatsApp ---------- */
+export async function createWhatsAppSigningLink(f: FormData) {
+  const { sb } = await requireStaff();
+  const leaseId = s(f, 'lease_id');
+  const token = `${crypto.randomUUID().replace(/-/g,'')}${crypto.randomUUID().replace(/-/g,'')}`;
+  const bytes = new TextEncoder().encode(token);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const tokenHash = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2,'0')).join('');
+  const { error } = await sb.rpc('create_lease_signing_link', { p_lease: leaseId, p_token_hash: tokenHash });
+  fail(error);
+  return { url: `https://makaziflow.vercel.app/sign/${token}` };
+}
