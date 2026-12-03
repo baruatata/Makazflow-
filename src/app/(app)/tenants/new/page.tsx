@@ -1,24 +1,20 @@
 import { requireStaff } from '@/lib/auth';
-import { createTenant } from '@/app/actions';
-import { getT } from '@/lib/i18n';
-import { Field, PageHeader } from '@/components/ui';
-import SubmitButton from '@/components/SubmitButton';
+import { PageHeader } from '@/components/ui';
+import TenantOnboardingWizard from '@/components/TenantOnboardingWizard';
 
 export default async function NewTenant() {
-  await requireStaff();
-  const t = await getT();
+  const { sb } = await requireStaff();
+  const { data: rooms } = await sb.from('rooms')
+    .select('id,code,rent_amount,buildings(name)')
+    .eq('status', 'available').order('code');
+  const options = (rooms ?? []).map((room: any) => ({
+    id: room.id, code: room.code, rent_amount: Number(room.rent_amount),
+    building_name: Array.isArray(room.buildings) ? room.buildings[0]?.name : room.buildings?.name
+  }));
   return (
     <>
-      <PageHeader title={t('add_tenant')} back="/tenants" />
-      <form action={createTenant} className="flex flex-col gap-3.5">
-        <Field label={t('full_name')} name="full_name" required />
-        <Field label={t('phone')} name="phone" type="tel" required />
-        <Field label={t('email')} name="email" type="email" />
-        <p className="-mt-2 text-xs text-muted">{t('tenant_email_hint')}</p>
-        <Field label={t('id_number')} name="id_number" />
-        <Field label={t('emergency')} name="emergency_contact" />
-        <SubmitButton>{t('save')}</SubmitButton>
-      </form>
+      <PageHeader title="Sajili mpangaji" sub="Fuata hatua zote hapa bila kuhama ukurasa." back="/tenants" />
+      <TenantOnboardingWizard rooms={options} />
     </>
   );
 }
