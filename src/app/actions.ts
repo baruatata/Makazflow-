@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { requireProfile, requireStaff } from '@/lib/auth';
 import { addMonths } from '@/lib/format';
+import { sendMakaziEmail } from '@/lib/email';
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const n = (f: FormData, k: string) => Number(String(f.get(k) ?? '0').replace(/,/g, '')) || 0;
@@ -81,10 +82,13 @@ export async function updateRoom(f: FormData) {
 /* ---------- Wapangaji ---------- */
 export async function createTenant(f: FormData) {
   const { sb, profile } = await requireStaff();
+  const fullName = s(f, 'full_name');
+  const email = s(f, 'email').toLowerCase();
   fail((await sb.from('tenants').insert({
-    org_id: profile.org_id, full_name: s(f, 'full_name'), phone: s(f, 'phone'), email: s(f, 'email') || null,
+    org_id: profile.org_id, full_name: fullName, phone: s(f, 'phone'), email: email || null,
     id_number: s(f, 'id_number') || null, emergency_contact: s(f, 'emergency_contact') || null
   })).error);
+  if (email) await sendMakaziEmail(email, `Karibu MakaziFlow, ${fullName}`, `<p>Habari ${fullName},</p><p>Taarifa zako zimeongezwa kwenye MakaziFlow. Mwenye nyumba akishakutumia mwaliko, unaweza kufungua akaunti yako na kufuatilia mkataba na malipo.</p><p>Asante kutumia MakaziFlow.</p>`);
   redirect('/tenants');
 }
 
@@ -150,7 +154,20 @@ export async function signLease(f: FormData) {
   const id = s(f, 'id');
   const signature = s(f, 'signature');
   if (!signature) throw new Error('Tafadhali weka saini yako kwanza.');
-  fail((await sb.rpc('sign_lease', { p_lease: id, p_signature: signature })).error);
+  const { data: signedStatus, error: signError } = await sb.rpc('sign_lease', { p_lease: id, p_signature: signature });
+  fail(signError);
+  if (signedStatus === 'active') {
+    const [{ data: lease }, { data: { user } }] = await Promise.all([
+      sb.from('leases').select('tenants(full_name,email),rooms(code,buildings(name))').eq('id', id).single(),
+      sb.auth.getUser()
+    ]);
+    const tenant = (lease as any)?.tenants;
+    const room = (lease as any)?.rooms;
+    const property = room?.buildings?.name ?? room?.code ?? 'makazi';
+    const html = `<p>Mkataba wa ${tenant?.full_name ?? 'mpangaji'} katika ${property} umesainiwa na pande zote mbili.</p><p>Mkataba sasa umeanza kutumika ndani ya MakaziFlow.</p>`;
+    const recipients = [tenant?.email, user?.email].filter((v): v is string => Boolean(v));
+    await Promise.all([...new Set(recipients)].map(email => sendMakaziEmail(email, 'Mkataba umesainiwa — MakaziFlow', html)));
+  }
   revalidatePath(`/leases/${id}`); revalidatePath('/portal'); revalidatePath('/leases');
 }
 export async function endLease(f: FormData) {
@@ -164,16 +181,27 @@ export async function endLease(f: FormData) {
 export async function recordPayment(f: FormData) {
   const { sb, profile } = await requireStaff();
   const leaseId = s(f, 'lease_id');
+  const amount = n(f, 'amount');
   fail((await sb.from('payments').insert({
-    org_id: profile.org_id, lease_id: leaseId, amount: n(f, 'amount'), paid_on: s(f, 'paid_on'),
+    org_id: profile.org_id, lease_id: leaseId, amount, paid_on: s(f, 'paid_on'),
     payment_type: s(f, 'payment_type') || 'rent', method: s(f, 'method'), reference: s(f, 'reference') || null, status: 'confirmed'
   })).error);
+  const { data: lease } = await sb.from('leases').select('tenants(full_name,email)').eq('id', leaseId).single();
+  const tenant = (lease as any)?.tenants;
+  if (tenant?.email) await sendMakaziEmail(tenant.email, 'Malipo yamethibitishwa — MakaziFlow', `<p>Habari ${tenant.full_name},</p><p>Malipo yako ya TSh ${amount.toLocaleString('en-US')} yamepokelewa na kuthibitishwa.</p><p>Unaweza kuona risiti yako ndani ya MakaziFlow.</p>`);
   revalidatePath(`/leases/${leaseId}`);
   redirect(`/leases/${leaseId}`);
 }
 export async function setPaymentStatus(f: FormData) {
   const { sb } = await requireStaff();
-  fail((await sb.from('payments').update({ status: s(f, 'status') }).eq('id', s(f, 'id'))).error);
+  const id = s(f, 'id');
+  const status = s(f, 'status');
+  const { data: previous } = await sb.from('payments').select('status,amount,leases(tenants(full_name,email))').eq('id', id).single();
+  fail((await sb.from('payments').update({ status }).eq('id', id)).error);
+  const tenant = (previous as any)?.leases?.tenants;
+  if (status === 'confirmed' && previous?.status !== 'confirmed' && tenant?.email) {
+    await sendMakaziEmail(tenant.email, 'Malipo yamethibitishwa — MakaziFlow', `<p>Habari ${tenant.full_name},</p><p>Malipo yako ya TSh ${Number(previous.amount).toLocaleString('en-US')} yamethibitishwa.</p><p>Risiti yako inapatikana ndani ya MakaziFlow.</p>`);
+  }
   revalidatePath('/payments');
 }
 
