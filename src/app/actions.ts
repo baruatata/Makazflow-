@@ -122,17 +122,17 @@ export async function deleteTenant(f: FormData) {
   const { data: tenant, error: readError } = await sb.from('tenants')
     .select('id,profile_id,email').eq('id', id).eq('org_id', profile.org_id).single();
   fail(readError);
-  if (!tenant) throw new Error('Mpangaji hakupatikana');
-  if (tenant.profile_id) throw new Error('Mpangaji tayari ana akaunti. Maliza/ondoa muunganisho wa akaunti kwanza; historia yake italindwa.');
+  if (!tenant) redirect('/tenants?error=' + encodeURIComponent('Mpangaji hakupatikana.'));
+  if (tenant.profile_id) redirect('/tenants?error=' + encodeURIComponent('Mpangaji huyu ana akaunti ya MakaziFlow. Hatuwezi kumfuta moja kwa moja ili kulinda akaunti na taarifa zake.'));
   const [{ count: leases }, { count: requests }] = await Promise.all([
     sb.from('leases').select('id', { count: 'exact', head: true }).eq('tenant_id', id),
     sb.from('maintenance_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', id)
   ]);
   if ((leases ?? 0) > 0 || (requests ?? 0) > 0) {
-    throw new Error('Mpangaji ana historia ya mikataba au maombi. Hatuwezi kumfuta ili kulinda kumbukumbu za kodi na huduma.');
+    redirect('/tenants?error=' + encodeURIComponent('Mpangaji huyu ana historia ya mikataba au maombi ya matengenezo. Hatuwezi kumfuta ili kulinda kumbukumbu za kodi na huduma.'));
   }
   const { error } = await sb.from('tenants').delete().eq('id', id).eq('org_id', profile.org_id);
-  fail(error);
+  if (error) redirect('/tenants?error=' + encodeURIComponent('Imeshindikana kumfuta mpangaji kwa sababu taarifa zake zimeunganishwa na rekodi nyingine. Historia yake imelindwa.'));
   revalidatePath('/tenants');
   redirect('/tenants');
 }
