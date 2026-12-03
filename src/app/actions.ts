@@ -150,8 +150,10 @@ export async function createLease(f: FormData) {
 export async function signLease(f: FormData) {
   const { sb } = await requireProfile();
   const id = s(f, 'id');
-  fail((await sb.rpc('sign_lease', { p_lease: id })).error);
-  revalidatePath(`/leases/${id}`); revalidatePath('/portal');
+  const signature = s(f, 'signature');
+  if (!signature) throw new Error('Tafadhali weka saini yako kwanza.');
+  fail((await sb.rpc('sign_lease', { p_lease: id, p_signature: signature })).error);
+  revalidatePath(`/leases/${id}`); revalidatePath('/portal'); revalidatePath('/leases');
 }
 export async function endLease(f: FormData) {
   const { sb } = await requireStaff();
