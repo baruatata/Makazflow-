@@ -5,7 +5,7 @@ import { Field, PageHeader, Select, TextArea } from '@/components/ui';
 import SubmitButton from '@/components/SubmitButton';
 import { tzs } from '@/lib/format';
 
-export default async function NewLease() {
+export default async function NewLease({ searchParams }: { searchParams: { tenant?: string } }) {
   const { sb } = await requireStaff();
   const t = await getT();
   const [{ data: tenants }, { data: rooms }] = await Promise.all([
@@ -17,7 +17,7 @@ export default async function NewLease() {
     <>
       <PageHeader title="Hatua ya 2: Taarifa za upangaji" sub="Chagua mpangaji na chumba. Hatua hii inaandaa rekodi ya upangaji; malipo yatarekodiwa kabla ya kusaini mkataba." back="/tenants" />
       <form action={createLease} className="flex flex-col gap-3.5">
-        <Select label={t('tenant')} name="tenant_id" options={(tenants ?? []).map((x: any) => ({ value: x.id, label: x.full_name }))} />
+        <Select label={t('tenant')} name="tenant_id" defaultValue={searchParams.tenant} options={(tenants ?? []).map((x: any) => ({ value: x.id, label: x.full_name }))} />
         <Select label={t('room')} name="room_id" options={(rooms ?? []).map((r: any) => ({ value: r.id, label: `${r.buildings?.name} — ${r.code} (${tzs(r.rent_amount)})` }))} />
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('start_date')} name="start_date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
