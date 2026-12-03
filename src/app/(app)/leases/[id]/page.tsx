@@ -5,6 +5,7 @@ import { getT, getLang } from '@/lib/i18n';
 import { fdate, tzs } from '@/lib/format';
 import { Card, Chip, PageHeader, leaseTone } from '@/components/ui';
 import SubmitButton from '@/components/SubmitButton';
+import SignaturePad from '@/components/SignaturePad';
 
 export default async function LeasePage({ params }: { params: { id: string } }) {
   const { sb, profile } = await requireProfile();
@@ -41,11 +42,11 @@ export default async function LeasePage({ params }: { params: { id: string } }) 
       )}
       <h2 className="mb-3 mt-6 font-semibold">{t('signatures')}</h2>
       <div className="grid grid-cols-2 gap-3">
-        <Card><p className="text-xs text-muted">{t('landlord')}</p><div className="mt-2">{l.signed_by_owner_at ? <Chip tone="success">{t('signed')}</Chip> : <Chip tone="warning">{t('awaiting')}</Chip>}</div></Card>
-        <Card><p className="text-xs text-muted">{t('tenant')}</p><div className="mt-2">{l.signed_by_tenant_at ? <Chip tone="success">{t('signed')}</Chip> : <Chip tone="warning">{t('awaiting')}</Chip>}</div></Card>
+        <Card><p className="text-xs text-muted">{t('landlord')}</p><div className="mt-2">{l.signed_by_owner_at ? <Chip tone="success">{t('signed')}</Chip> : <Chip tone="warning">{t('awaiting')}</Chip>}</div>{l.owner_signature && <img src={l.owner_signature} alt="Saini ya mwenye nyumba" className="mt-3 w-full border-t border-line pt-2" />}</Card>
+        <Card><p className="text-xs text-muted">{t('tenant')}</p><div className="mt-2">{l.signed_by_tenant_at ? <Chip tone="success">{t('signed')}</Chip> : <Chip tone="warning">{t('awaiting')}</Chip>}</div>{l.tenant_signature && <img src={l.tenant_signature} alt="Saini ya mpangaji" className="mt-3 w-full border-t border-line pt-2" />}</Card>
       </div>
       <div className="mt-6 flex flex-col gap-3">
-        {canSign && <form action={signLease}><input type="hidden" name="id" value={l.id} /><SubmitButton>{t('sign_contract')}</SubmitButton></form>}
+        {canSign && <SignaturePad leaseId={l.id} />}
         <a href={`/api/leases/${l.id}/contract`} target="_blank" className="rounded-2xl border border-line bg-white py-3.5 text-center text-[15px] font-semibold">{t('download_pdf')}</a>
         {staff && l.status === 'active' && <form action={endLease}><input type="hidden" name="id" value={l.id} /><SubmitButton variant="danger">{t('end_lease')}</SubmitButton></form>}
       </div>
