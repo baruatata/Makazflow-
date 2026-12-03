@@ -1,6 +1,5 @@
 import React from 'react';
 import { Document, Page, Text, View, Image, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
-import { notFound } from 'next/navigation';
 import { requireProfile } from '@/lib/auth';
 
 export const runtime = 'nodejs';
@@ -30,7 +29,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   const { data: lease } = await sb.from('leases')
     .select('*,tenants(full_name,phone,id_number),rooms(code,buildings(name,address,city))')
     .eq('id', params.id).maybeSingle();
-  if (!lease) notFound();
+  if (!lease) return new Response('Mkataba haupatikani', { status: 404 });
 
   const building: any = Array.isArray((lease.rooms as any)?.buildings)
     ? (lease.rooms as any).buildings[0] : (lease.rooms as any)?.buildings;
