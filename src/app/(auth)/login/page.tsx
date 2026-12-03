@@ -23,7 +23,7 @@ export default async function Login({ searchParams }: { searchParams: { error?: 
         <div className="mb-5"><h2 className="text-xl font-bold text-ink">Karibu tena</h2><p className="mt-1 text-sm text-muted">Ingia kwenye akaunti yako kuendelea.</p></div>
         {searchParams.msg === 'check_email' && <p className="mb-4 rounded-2xl bg-success-soft p-3 text-sm text-success">{t('check_email')}</p>}
         {searchParams.error && <p className="mb-4 rounded-2xl bg-danger-soft p-3 text-sm text-danger">{searchParams.error}</p>}
-        <form action={login} className="flex flex-col gap-4">
+        <form action={login} className="auth-form flex flex-col gap-4">
           <Field label={t('email')} name="email" type="email" required placeholder="jina@email.com" />
           <Field label={t('password')} name="password" type="password" required placeholder="Weka nenosiri lako" />
           <SubmitButton>{t('login')}</SubmitButton>
