@@ -20,6 +20,15 @@ export async function middleware(req: NextRequest) {
   const isPublic = PUBLIC.some((p) => path.startsWith(p));
   if (!user && !isPublic) return NextResponse.redirect(new URL('/login', req.url));
   if (user && (path === '/login' || path === '/register')) return NextResponse.redirect(new URL('/', req.url));
+  if (user && !path.startsWith('/subscription') && !path.startsWith('/auth')) {
+    const { data: profile } = await supabase.from('profiles').select('org_id,role').eq('id', user.id).maybeSingle();
+    if (profile && ['owner', 'manager'].includes(profile.role) && profile.org_id) {
+      const { data: subscription } = await supabase.from('org_subscriptions')
+        .select('ends_at,status').eq('org_id', profile.org_id).maybeSingle();
+      const valid = subscription?.status === 'active' && new Date(subscription.ends_at).getTime() > Date.now();
+      if (!valid) return NextResponse.redirect(new URL('/subscription', req.url));
+    }
+  }
   return res;
 }
 export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|webmanifest)$).*)'] };
