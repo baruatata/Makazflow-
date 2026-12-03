@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(_: Request, { params }: { params: { id: string } }) {
   const sb = createClient();
   const { data: r, error } = await sb.from('receipts')
-    .select('*,payments(amount,paid_on,method,reference,lease_id,leases(id,rent_amount,start_date,end_date,signed_by_owner_at,signed_by_tenant_at,owner_signature,tenant_signature,tenants(full_name,phone),rooms(code,buildings(name,address,city,region))))')
+    .select('*,payments(amount,paid_on,method,reference,lease_id,status,payment_type,leases(id,rent_amount,start_date,end_date,signed_by_owner_at,signed_by_tenant_at,owner_signature,tenant_signature,tenants(full_name,phone),rooms(code,buildings(name,address,city,region))))')
     .eq('id', params.id).maybeSingle();
 
   if (error || !r || !r.payments || r.payments.status !== 'confirmed') {
