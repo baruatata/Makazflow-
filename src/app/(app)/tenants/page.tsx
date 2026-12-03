@@ -4,7 +4,7 @@ import { requireStaff } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
 import { AddButton, Avatar, Card, Chip, Empty, PageHeader } from '@/components/ui';
 
-export default async function Tenants() {
+export default async function Tenants({ searchParams }: { searchParams?: { error?: string } }) {
   const { sb } = await requireStaff();
   const t = await getT();
   const [{ data: tenants }, { data: leases }, { data: bal }] = await Promise.all([
@@ -18,6 +18,7 @@ export default async function Tenants() {
   return (
     <>
       <PageHeader title={t('tenants')} sub={`${(tenants ?? []).length}`} action={<AddButton href="/tenants/new" />} />
+      {searchParams?.error && <div role="alert" className="mb-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">{searchParams.error}</div>}
       {(tenants ?? []).length === 0 && <Empty text={t('no_data')} />}
       <Card className="divide-y divide-line !py-1">
         {(tenants ?? []).map((x: any) => {
