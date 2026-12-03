@@ -89,6 +89,12 @@ export async function updateTenant(f: FormData) {
   const id = s(f, 'id');
   const email = s(f, 'email').toLowerCase();
   if (!id) throw new Error('Taarifa za mpangaji hazijakamilika');
+  const { data: currentTenant, error: currentError } = await sb.from('tenants')
+    .select('profile_id,email').eq('id', id).eq('org_id', profile.org_id).single();
+  fail(currentError);
+  if (currentTenant?.profile_id && (currentTenant.email ?? '').toLowerCase() !== email) {
+    throw new Error('Mpangaji tayari ana akaunti. Email ya kuingia ibadilishwe kupitia akaunti yake kwanza; hapa unaweza kurekebisha taarifa nyingine.');
+  }
   const { error } = await sb.from('tenants').update({
     full_name: s(f, 'full_name'),
     phone: s(f, 'phone'),
@@ -105,7 +111,7 @@ export async function deleteTenant(f: FormData) {
   const { sb, profile } = await requireStaff();
   const id = s(f, 'id');
   const { data: tenant, error: readError } = await sb.from('tenants')
-    .select('id,profile_id').eq('id', id).eq('org_id', profile.org_id).single();
+    .select('id,profile_id,email').eq('id', id).eq('org_id', profile.org_id).single();
   fail(readError);
   if (!tenant) throw new Error('Mpangaji hakupatikana');
   if (tenant.profile_id) throw new Error('Mpangaji tayari ana akaunti. Maliza/ondoa muunganisho wa akaunti kwanza; historia yake italindwa.');
