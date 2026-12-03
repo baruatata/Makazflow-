@@ -13,7 +13,7 @@ export default async function Payments({ searchParams }: { searchParams: { filte
   const [{ data: pays }, { data: bal }, { data: leases }] = await Promise.all([
     sb.from('payments').select('id,amount,paid_on,method,status,leases(tenants(full_name),rooms(code)),receipts(id,receipt_no)').order('created_at', { ascending: false }).limit(50),
     sb.from('lease_balances').select('lease_id,balance,total_due,total_paid'),
-    sb.from('leases').select('id,tenants(full_name),rooms(code,buildings(name))').eq('status', 'active')
+    sb.from('leases').select('id,tenants(full_name),rooms(code,buildings(name))').in('status', ['draft', 'pending_signature', 'active'])
   ]);
   const owed = (bal ?? []).filter((b: any) => b.balance > 0);
   const total = owed.reduce((a: number, b: any) => a + Number(b.balance), 0);
