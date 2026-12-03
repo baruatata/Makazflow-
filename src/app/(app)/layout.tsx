@@ -12,8 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
          { href: '/requests', label: t('nav_services'), icon: 'wrench' }, { href: '/more', label: t('nav_more'), icon: 'grid' }]
       : profile.role === 'admin'
       ? [{ href: '/admin', label: 'Admin', icon: 'shield' }, { href: '/more', label: t('nav_more'), icon: 'grid' }]
-      : [{ href: '/dashboard', label: t('nav_home'), icon: 'home' }, { href: '/buildings', label: t('nav_buildings'), icon: 'building' },
-         { href: '/tenants', label: t('nav_tenants'), icon: 'users' }, { href: '/payments', label: t('nav_rent'), icon: 'wallet' },
+      : [{ href: '/dashboard', label: t('nav_home'), icon: 'home' }, { href: '/workflow', label: 'Mchakato', icon: 'workflow' },
          { href: '/more', label: t('nav_more'), icon: 'grid' }];
   return (
     <div className="min-h-screen bg-[#F4F7F5]">
