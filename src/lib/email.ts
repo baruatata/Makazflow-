@@ -2,8 +2,9 @@ const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 
 export async function sendMakaziEmail(to: string, subject: string, htmlContent: string) {
   const apiKey = process.env.BREVO_API_KEY;
-  if (!apiKey) {
-    console.error('MakaziFlow email skipped: BREVO_API_KEY is not configured.');
+  const senderEmail = process.env.BREVO_SENDER_EMAIL;
+  if (!apiKey || !senderEmail) {
+    console.error('MakaziFlow email skipped: BREVO_API_KEY or BREVO_SENDER_EMAIL is not configured.');
     return false;
   }
   try {
@@ -11,7 +12,7 @@ export async function sendMakaziEmail(to: string, subject: string, htmlContent: 
       method: 'POST',
       headers: { 'accept': 'application/json', 'api-key': apiKey, 'content-type': 'application/json' },
       body: JSON.stringify({
-        sender: { name: 'MakaziFlow', email: 'youflixtz@gmail.com' },
+        sender: { name: 'MakaziFlow', email: senderEmail },
         to: [{ email: to }], subject, htmlContent
       }),
       cache: 'no-store'
