@@ -23,12 +23,13 @@ export async function register(f: FormData) {
   const siteOrigin = 'https://makaziflow.vercel.app';
   const email = s(f, 'email').toLowerCase();
   const accountType = s(f, 'org_type');
-  if (!['individual', 'company'].includes(accountType)) redirect('/register?error=' + encodeURIComponent('Usajili unaruhusiwa kwa mwenye nyumba au kampuni pekee.'));
-  if (accountType === 'tenant') {
-    const { data: invitedTenant } = await sb.from('tenants').select('id')
-      .ilike('email', email).is('profile_id', null).limit(1).maybeSingle();
-    if (!invitedTenant) redirect('/register?error=' + encodeURIComponent('Hujapokea mwaliko. Muombe mwenye nyumba akuongeze kwenye wapangaji kwa email hii kwanza.'));
+  if (!['individual', 'company', 'tenant'].includes(accountType)) {
+    redirect('/register?error=' + encodeURIComponent('Chagua aina sahihi ya akaunti.'));
   }
+  // Usajili wa mpangaji huthibitishwa na trigger ya database
+  // (handle_new_user), ambayo huunganisha akaunti na mwaliko kwa email.
+  // Hatufanyi SELECT ya tenants hapa kwa sababu mtumiaji ambaye hajaingia
+  // hana ruhusa ya kusoma rekodi za wapangaji kupitia RLS.
   const { error } = await sb.auth.signUp({
     email, password: s(f, 'password'),
     options: {
