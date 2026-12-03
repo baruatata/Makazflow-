@@ -21,6 +21,7 @@ export default async function NewPayment({ searchParams }: { searchParams: { lea
         <Select label={t('tenant')} name="lease_id" defaultValue={searchParams.lease}
           options={(leases ?? []).map((l: any) => ({ value: l.id, label: `${l.tenants?.full_name} • ${l.rooms?.code} (${t('balance')}: ${tzs(b.get(l.id) ?? 0)})` }))} />
         <Field label={`${t('amount')} (TSh)`} name="amount" type="number" min={1} required />
+        <Select label="Aina ya malipo" name="payment_type" options={[{ value: "rent", label: "Kodi ya pango" }, { value: "deposit", label: "Amana" }, { value: "other", label: "Malipo mengine" }]} />
         <Field label={t('date')} name="paid_on" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
         <Select label={t('method')} name="method" options={methods.map(([value, label]) => ({ value, label }))} />
         <Field label={`${t('reference')} (${t('optional')})`} name="reference" />
