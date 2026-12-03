@@ -83,6 +83,45 @@ export async function createTenant(f: FormData) {
   redirect('/tenants');
 }
 
+
+export async function updateTenant(f: FormData) {
+  const { sb, profile } = await requireStaff();
+  const id = s(f, 'id');
+  const email = s(f, 'email').toLowerCase();
+  if (!id) throw new Error('Taarifa za mpangaji hazijakamilika');
+  const { error } = await sb.from('tenants').update({
+    full_name: s(f, 'full_name'),
+    phone: s(f, 'phone'),
+    email: email || null,
+    id_number: s(f, 'id_number') || null,
+    emergency_contact: s(f, 'emergency_contact') || null
+  }).eq('id', id).eq('org_id', profile.org_id);
+  fail(error);
+  revalidatePath('/tenants');
+  redirect('/tenants');
+}
+
+export async function deleteTenant(f: FormData) {
+  const { sb, profile } = await requireStaff();
+  const id = s(f, 'id');
+  const { data: tenant, error: readError } = await sb.from('tenants')
+    .select('id,profile_id').eq('id', id).eq('org_id', profile.org_id).single();
+  fail(readError);
+  if (!tenant) throw new Error('Mpangaji hakupatikana');
+  if (tenant.profile_id) throw new Error('Mpangaji tayari ana akaunti. Maliza/ondoa muunganisho wa akaunti kwanza; historia yake italindwa.');
+  const [{ count: leases }, { count: requests }] = await Promise.all([
+    sb.from('leases').select('id', { count: 'exact', head: true }).eq('tenant_id', id),
+    sb.from('maintenance_requests').select('id', { count: 'exact', head: true }).eq('tenant_id', id)
+  ]);
+  if ((leases ?? 0) > 0 || (requests ?? 0) > 0) {
+    throw new Error('Mpangaji ana historia ya mikataba au maombi. Hatuwezi kumfuta ili kulinda kumbukumbu za kodi na huduma.');
+  }
+  const { error } = await sb.from('tenants').delete().eq('id', id).eq('org_id', profile.org_id);
+  fail(error);
+  revalidatePath('/tenants');
+  redirect('/tenants');
+}
+
 /* ---------- Mikataba ---------- */
 export async function createLease(f: FormData) {
   const { sb, profile } = await requireStaff();
