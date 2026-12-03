@@ -11,7 +11,14 @@ export default async function More() {
   const t = await getT();
   const staff = isStaff(profile.role);
   const links = [
-    ...(staff ? [{ href: '/leases', icon: 'file', label: t('leases') }, { href: '/requests', icon: 'wrench', label: t('maintenance') }, { href: '/reports', icon: 'chart', label: t('reports') }] : []),
+    ...(staff ? [
+      { href: '/buildings', icon: 'building', label: 'Nyumba na majengo' },
+      { href: '/tenants', icon: 'users', label: 'Wapangaji' },
+      { href: '/payments', icon: 'wallet', label: 'Malipo ya kodi' },
+      { href: '/leases', icon: 'file', label: 'Mikataba na saini' },
+      { href: '/requests', icon: 'wrench', label: t('maintenance') },
+      { href: '/reports', icon: 'chart', label: t('reports') }
+    ] : []),
     { href: '/notifications', icon: 'bell', label: t('notifications') }
   ];
   return (
