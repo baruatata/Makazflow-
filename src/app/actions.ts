@@ -22,11 +22,18 @@ export async function register(f: FormData) {
   // Always send confirmation links to the canonical production domain.
   // Do not derive this from request headers or localhost environment values.
   const siteOrigin = 'https://makaziflow.vercel.app';
+  const email = s(f, 'email').toLowerCase();
+  const accountType = s(f, 'org_type');
+  if (accountType === 'tenant') {
+    const { data: invitedTenant } = await sb.from('tenants').select('id')
+      .ilike('email', email).is('profile_id', null).limit(1).maybeSingle();
+    if (!invitedTenant) redirect('/register?error=' + encodeURIComponent('Hujapokea mwaliko. Muombe mwenye nyumba akuongeze kwenye wapangaji kwa email hii kwanza.'));
+  }
   const { error } = await sb.auth.signUp({
-    email: s(f, 'email'), password: s(f, 'password'),
+    email, password: s(f, 'password'),
     options: {
       emailRedirectTo: `${siteOrigin}/auth/callback`,
-      data: { full_name: s(f, 'full_name'), phone: s(f, 'phone'), org_name: s(f, 'org_name'), org_type: s(f, 'org_type') }
+      data: { full_name: s(f, 'full_name'), phone: s(f, 'phone'), org_name: s(f, 'org_name'), org_type: accountType }
     }
   });
   if (error) redirect('/register?error=' + encodeURIComponent(error.message));
