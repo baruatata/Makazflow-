@@ -350,13 +350,16 @@ export async function requestSubscription(f: FormData) {
   if (profile.role !== 'owner' || !profile.org_id) throw new Error('Mmiliki wa akaunti pekee ndiye anayeweza kuchagua kifurushi.');
   const packageId = s(f, 'package_id');
   const reference = s(f, 'payment_reference');
+  const paymentMethod = s(f, 'payment_method');
   const { data: pkg, error: pkgError } = await sb.from('package_catalog')
     .select('id,price_tzs').eq('id', packageId).eq('active', true).single();
   fail(pkgError);
   if (!pkg) throw new Error('Kifurushi hakipatikani.');
+  if (Number(pkg.price_tzs) > 0 && !['mixx_by_yas', 'crdb_bank'].includes(paymentMethod)) throw new Error('Chagua njia uliyotumia kulipa.');
   if (Number(pkg.price_tzs) > 0 && !reference) throw new Error('Weka namba ya muamala baada ya kufanya malipo.');
   const { error } = await sb.from('subscription_requests').insert({
-    org_id: profile.org_id, package_id: packageId, payment_reference: reference || null
+    org_id: profile.org_id, package_id: packageId, payment_reference: reference || null,
+    payment_method: paymentMethod || null
   });
   fail(error);
   revalidatePath('/subscription');
