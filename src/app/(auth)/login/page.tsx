@@ -5,6 +5,7 @@ import { Field } from '@/components/ui';
 import SubmitButton from '@/components/SubmitButton';
 import Icon from '@/components/Icon';
 import LangToggle from '@/components/LangToggle';
+import SocialAuthButtons from '@/components/SocialAuthButtons';
 
 export default async function Login({ searchParams }: { searchParams: { error?: string; msg?: string } }) {
   const t = await getT();
@@ -27,6 +28,7 @@ export default async function Login({ searchParams }: { searchParams: { error?: 
           <Field label={t('password')} name="password" type="password" required placeholder="Weka nenosiri lako" />
           <SubmitButton>{t('login')}</SubmitButton>
         </form>
+        <SocialAuthButtons mode="login" />
         <p className="mt-6 text-center text-sm text-muted">{t('no_account')} <Link href="/register" className="font-bold text-primary hover:underline">{t('register')}</Link></p>
       </section>
     </main>
