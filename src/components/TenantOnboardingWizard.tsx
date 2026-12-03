@@ -19,7 +19,7 @@ export default function TenantOnboardingWizard({ rooms }: { rooms: Room[] }) {
 
   async function run(event: React.FormEvent<HTMLFormElement>, action: (data: FormData) => Promise<any>, done: (result: any, data: FormData) => void) {
     event.preventDefault(); setBusy(true); setError('');
-    try { const result = await action(new FormData(event.currentTarget)); done(result, new FormData(event.currentTarget)); }
+    try { const formData = new FormData(event.currentTarget); const result = await action(formData); done(result, formData); }
     catch (e: any) { setError(e?.message || 'Imeshindikana kuhifadhi taarifa. Tafadhali jaribu tena.'); }
     finally { setBusy(false); }
   }
