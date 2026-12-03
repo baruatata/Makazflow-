@@ -1,6 +1,6 @@
 import { requireProfile } from '@/lib/auth';
-import { requestSubscription } from '@/app/actions';
 import { Card, Chip, PageHeader } from '@/components/ui';
+import { SubscriptionRequestForm } from '@/components/subscription/SubscriptionRequestForm';
 
 const palette: Record<string, { shell: string; badge: string; button: string }> = {
   emerald: { shell: 'border-emerald-200 bg-emerald-50/60', badge: 'bg-emerald-100 text-emerald-800', button: 'bg-emerald-600 hover:bg-emerald-700' },
@@ -47,7 +47,7 @@ export default async function SubscriptionPage() {
               </div>
               <p className="my-5 text-2xl font-extrabold tracking-tight">{money(pkg.price_tzs)}</p>
               <p className="mb-4 text-xs text-muted">Nyumba na vyumba bila kikomo.</p>
-              <form action={requestSubscription} className="space-y-3">
+              <SubscriptionRequestForm packageId={pkg.id} className="space-y-3">
                 <input type="hidden" name="package_id" value={pkg.id} />
                 {Number(pkg.price_tzs) > 0 && <>
                   <div className="rounded-xl border border-[#DDE7E0] bg-white p-3 text-xs leading-5 text-[#40564A]">
@@ -58,7 +58,7 @@ export default async function SubscriptionPage() {
                   <label className="block"><span className="mb-1.5 block text-xs font-semibold text-[#50645A]">Namba ya muamala / kumbukumbu ya benki</span><input name="payment_reference" required placeholder="Weka kumbukumbu ya malipo" className="w-full rounded-xl border border-[#DDE7E0] bg-white px-3 py-3 text-sm outline-none focus:border-primary" /></label>
                 </>}
                 <button className={`w-full rounded-xl px-4 py-3 text-sm font-bold text-white transition ${c.button}`}>Chagua kifurushi</button>
-              </form>
+              </SubscriptionRequestForm>
             </Card>
           );
         })}
