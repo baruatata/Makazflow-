@@ -308,3 +308,16 @@ export async function createWhatsAppSigningLink(f: FormData) {
   fail(error);
   return { url: `https://makaziflow.vercel.app/sign/${token}` };
 }
+
+
+export async function signLeaseByWhatsAppLink(f: FormData) {
+  const token = s(f, 'token');
+  const signature = s(f, 'signature');
+  if (!token || !signature) throw new Error('Tafadhali weka saini yako kwanza.');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  const tokenHash = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2,'0')).join('');
+  const sb = createClient();
+  const { data, error } = await sb.rpc('sign_lease_with_token', { p_token_hash: tokenHash, p_signature: signature });
+  fail(error);
+  return { status: data };
+}
