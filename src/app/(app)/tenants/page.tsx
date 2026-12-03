@@ -27,7 +27,7 @@ export default async function Tenants() {
           const waPhone = rawPhone.startsWith('0') ? '255' + rawPhone.slice(1) : rawPhone;
           return (
             <div key={x.id} className="flex items-center gap-2 py-3">
-              <Link href={l ? `/leases/${l.id}` : '/leases/new'} className="flex min-w-0 flex-1 items-center gap-3">
+              <Link href={l ? `/leases/${l.id}` : `/leases/new?tenant=${x.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                 <Avatar name={x.full_name} />
                 <div className="min-w-0 flex-1"><p className="truncate font-semibold">{x.full_name}</p><p className="truncate text-xs text-muted">{x.email || 'Hakuna email iliyowekwa'}</p><p className="truncate text-xs text-muted">{l ? `${l.rooms?.code} • ${l.rooms?.buildings?.name}` : t('no_lease')}</p></div>
                 {l && (d > 0 ? <Chip tone="danger">{t('in_debt')}</Chip> : <Chip tone="success">{t('paid_up')}</Chip>)}
