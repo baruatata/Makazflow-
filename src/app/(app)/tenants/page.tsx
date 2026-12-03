@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import DeleteTenantButton from '@/components/DeleteTenantButton';
 import { requireStaff } from '@/lib/auth';
 import { getT } from '@/lib/i18n';
 import { AddButton, Avatar, Card, Chip, Empty, PageHeader } from '@/components/ui';
@@ -28,10 +29,10 @@ export default async function Tenants() {
             <div key={x.id} className="flex items-center gap-2 py-3">
               <Link href={l ? `/leases/${l.id}` : '/leases/new'} className="flex min-w-0 flex-1 items-center gap-3">
                 <Avatar name={x.full_name} />
-                <div className="min-w-0 flex-1"><p className="truncate font-semibold">{x.full_name}</p><p className="truncate text-xs text-muted">{l ? `${l.rooms?.code} • ${l.rooms?.buildings?.name}` : t('no_lease')}</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate font-semibold">{x.full_name}</p><p className="truncate text-xs text-muted">{x.email || 'Hakuna email iliyowekwa'}</p><p className="truncate text-xs text-muted">{l ? `${l.rooms?.code} • ${l.rooms?.buildings?.name}` : t('no_lease')}</p></div>
                 {l && (d > 0 ? <Chip tone="danger">{t('in_debt')}</Chip> : <Chip tone="success">{t('paid_up')}</Chip>)}
               </Link>
-              {x.email && waPhone && <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(inviteText)}`} target="_blank" rel="noreferrer" className="shrink-0 rounded-xl bg-success-soft px-3 py-2 text-xs font-semibold text-success">Mwalike</a>}
+              <div className="flex shrink-0 flex-col gap-1.5"><Link href={`/tenants/${x.id}/edit`} className="rounded-xl border border-line px-3 py-2 text-center text-xs font-semibold">Hariri</Link>{x.email && waPhone && <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(inviteText)}`} target="_blank" rel="noreferrer" className="rounded-xl bg-success-soft px-3 py-2 text-center text-xs font-semibold text-success">Mwalike</a>}<DeleteTenantButton tenantId={x.id} /></div>
             </div>
           );
         })}
