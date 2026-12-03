@@ -21,6 +21,7 @@ export default async function Notifications() {
           <Card key={n.id} className={n.read_at ? 'opacity-70' : 'border-l-4 border-primary'}>
             <div className="flex justify-between gap-3"><p className="font-semibold">{n.title}</p><span className="shrink-0 text-xs text-muted">{fdate(n.created_at, lang)}</span></div>
             {n.body && <p className="mt-1 text-sm text-muted">{n.body}</p>}
+            {n.kind === 'contract_signature_required' && staff && <Link href="/leases" className="mt-3 inline-flex rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white">Fungua mkataba na pakua nakala</Link>}
           </Card>
         ))}
       </div>
