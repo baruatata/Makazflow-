@@ -84,12 +84,13 @@ export async function createTenant(f: FormData) {
   const { sb, profile } = await requireStaff();
   const fullName = s(f, 'full_name');
   const email = s(f, 'email').toLowerCase();
-  fail((await sb.from('tenants').insert({
+  const { data: tenant, error } = await sb.from('tenants').insert({
     org_id: profile.org_id, full_name: fullName, phone: s(f, 'phone'), email: email || null,
     id_number: s(f, 'id_number') || null, emergency_contact: s(f, 'emergency_contact') || null
-  })).error);
+  }).select('id').single();
+  fail(error);
   if (email) await sendMakaziEmail(email, `Karibu MakaziFlow, ${fullName}`, `<p>Habari ${fullName},</p><p>Taarifa zako zimeongezwa kwenye MakaziFlow. Mwenye nyumba akishakutumia mwaliko, unaweza kufungua akaunti yako na kufuatilia mkataba na malipo.</p><p>Asante kutumia MakaziFlow.</p>`);
-  redirect('/tenants');
+  redirect(`/leases/new?tenant=${tenant!.id}`);
 }
 
 
