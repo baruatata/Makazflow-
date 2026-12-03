@@ -4,6 +4,7 @@ import { getT } from '@/lib/i18n';
 import { Field, Select } from '@/components/ui';
 import SubmitButton from '@/components/SubmitButton';
 import LangToggle from '@/components/LangToggle';
+import SocialAuthButtons from '@/components/SocialAuthButtons';
 
 export default async function Register({ searchParams }: { searchParams: { error?: string } }) {
   const t = await getT();
@@ -24,6 +25,7 @@ export default async function Register({ searchParams }: { searchParams: { error
           <Field label={t('password')} name="password" type="password" required minLength={8} placeholder="Angalau herufi 8" />
           <SubmitButton>{t('register')}</SubmitButton>
         </form>
+        <SocialAuthButtons mode="register" />
         <p className="mt-6 text-center text-sm text-muted">{t('have_account')} <Link href="/login" className="font-bold text-primary hover:underline">{t('login')}</Link></p>
       </section>
     </main>
