@@ -29,7 +29,7 @@ const st = StyleSheet.create({
 const R = ({ a, b }: { a: string; b: string }) => <View style={st.row}><Text style={st.label}>{a}</Text><Text style={st.val}>{b || '—'}</Text></View>;
 const d = (x?: string | null) => (x ? new Date(x).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
 
-export function ContractDoc({ org, lease }: { org: string; lease: any }) {
+export function ContractDoc({ org, lease, rentSummary }: { org: string; lease: any; rentSummary?: any }) {
   const sig = (at?: string | null) => (at ? `Imesainiwa kidijitali: ${d(at)}` : 'Inasubiri sahihi');
   return (
     <Document title="Mkataba wa Upangishaji">
@@ -46,6 +46,13 @@ export function ContractDoc({ org, lease }: { org: string; lease: any }) {
         <R a="Amana" b={tzs(lease.deposit_amount)} />
         <R a="Muda wa upangishaji" b={`${d(lease.start_date)} hadi ${d(lease.end_date)}`} />
         <R a="Tarehe ya kulipa kila mwezi" b={`Tarehe ${lease.billing_day}`} />
+        <Text style={st.section}>MUHTASARI WA KODI NA MALIPO</Text>
+        <R a="Miezi ya kodi iliyolipwa" b={`${Number(rentSummary?.months_paid ?? 0)} ${Number(rentSummary?.months_paid ?? 0) === 1 ? 'mwezi' : 'miezi'}`} />
+        <R a="Miezi iliyofikia muda wa kulipwa" b={String(rentSummary?.months_due ?? 0)} />
+        <R a="Jumla ya kodi iliyolipwa" b={tzs(rentSummary?.rent_paid ?? 0)} />
+        <R a="Salio la malipo ya mwezi" b={tzs(rentSummary?.partial_credit ?? 0)} />
+        <R a="Imelipiwa hadi" b={Number(rentSummary?.months_paid ?? 0) > 0 ? d(rentSummary?.paid_through) : 'Bado'} />
+        <R a="Deni / salio la kodi" b={tzs(rentSummary?.balance ?? 0)} />
         <Text style={st.section}>Masharti</Text>
         <Text style={st.p}>{lease.terms || 'Mpangaji atalipa kodi kabla ya tarehe iliyokubaliwa kila mwezi. Mpangaji atatunza nyumba na kuitumia kwa matumizi yaliyokubaliwa. Notisi ya kuhama itatolewa kwa maandishi kulingana na makubaliano ya pande zote.'}</Text>
         <View style={st.sig}>
