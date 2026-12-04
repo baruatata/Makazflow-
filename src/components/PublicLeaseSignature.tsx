@@ -67,7 +67,7 @@ export default function PublicLeaseSignature({ token }: { token: string }) {
       }
     });
   }
-  if (done) return <div className="rounded-2xl bg-success-soft p-5 text-center"><h2 className="text-lg font-bold text-success">Saini imehifadhiwa</h2><p className="mt-2 text-sm">Asante. Saini yako imehifadhiwa kwenye mkataba.</p></div>;
+  if (done) return <div className="rounded-2xl bg-success-soft p-5 text-center"><h2 className="text-lg font-bold text-success">Saini imehifadhiwa</h2><p className="mt-2 text-sm">Asante. Mkataba sasa unaendelea kukamilika. Ukishasainiwa na pande zote mbili, risiti zako zitaonekana moja kwa moja kwenye akaunti yako.</p><div className="mt-4 grid gap-2"><a href="/portal/payments" className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">Fungua risiti na malipo yangu</a></div></div>;
   return (
     <div className="mt-5 flex flex-col gap-3">
       <div className="overflow-hidden rounded-2xl border border-line bg-white p-2">
