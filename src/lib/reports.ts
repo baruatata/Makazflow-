@@ -4,7 +4,7 @@ export async function getReport(sb: SupabaseClient) {
   const year = new Date().getFullYear();
   const [pays, bal, rooms, tenants, leases, tn, rm] = await Promise.all([
     sb.from('payments').select('amount,paid_on').eq('status', 'confirmed').eq('payment_type', 'rent').gte('paid_on', `${year}-01-01`),
-    sb.from('lease_balances').select('lease_id,tenant_id,room_id,balance,total_paid').gt('balance', 0),
+    sb.from('lease_balances').select('lease_id,tenant_id,room_id,balance,total_paid'),
     sb.from('rooms').select('status'),
     sb.from('tenants').select('id', { count: 'exact', head: true }),
     sb.from('leases').select('id,status,end_date,tenants(full_name),rooms(code)').eq('status', 'active'),
@@ -15,7 +15,8 @@ export async function getReport(sb: SupabaseClient) {
   (pays.data ?? []).forEach((p: any) => { months[Number(String(p.paid_on).slice(5, 7)) - 1].total += Number(p.amount); });
   const tmap = new Map((tn.data ?? []).map((x: any) => [x.id, x.full_name]));
   const rmap = new Map((rm.data ?? []).map((x: any) => [x.id, x.code]));
-  const debts = (bal.data ?? []).map((b: any) => ({ tenant: tmap.get(b.tenant_id) ?? '', room: rmap.get(b.room_id) ?? '', balance: Number(b.balance) }));
+  const owed = (bal.data ?? []).filter((b: any) => Number(b.balance) > 0);
+  const debts = owed.map((b: any) => ({ tenant: tmap.get(b.tenant_id) ?? '', room: rmap.get(b.room_id) ?? '', balance: Number(b.balance) }));
   const rs = (rooms.data ?? []) as any[];
   return {
     year, months, debts,
