@@ -78,9 +78,9 @@ export function ReceiptDoc({ org, owner, r }: { org: string; owner?: any; r: any
   const leaseMonths = start && end
     ? Math.max(1, (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth())
     : 0;
-  const totalDue = Number(lease?.rent_amount ?? 0) * leaseMonths;
+  const totalDue = Number(summary.rent_due ?? (Number(lease?.rent_amount ?? 0) * leaseMonths));
   const totalPaid = Number(summary.rent_paid ?? paid);
-  const balance = Math.max(0, totalDue - totalPaid);
+  const balance = Number(summary.balance ?? Math.max(0, totalDue - totalPaid));
   const isRent = !['deposit', 'other'].includes(String(p?.payment_type ?? 'rent'));
   const paymentLabel = isRent ? 'Kodi ya pango' : p?.payment_type === 'deposit' ? 'Amana' : 'Malipo mengine';
   return (
