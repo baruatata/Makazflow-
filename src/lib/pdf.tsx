@@ -21,7 +21,9 @@ const st = StyleSheet.create({
   receiptSignatureLabel: { fontSize: 7, color: '#6B7A73', marginTop: 2 },
   foot: { position: 'absolute', bottom: 20, left: 34, right: 34, fontSize: 7, color: '#6B7A73', textAlign: 'center' },
   sig: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 50 },
-  sigBox: { width: '42%', borderTopWidth: 1, borderTopColor: '#13201B', paddingTop: 4, fontSize: 10 },
+  sigBox: { width: '46%', borderTopWidth: 1, borderTopColor: '#13201B', paddingTop: 4, fontSize: 9 },
+  contractSignatureImage: { width: '100%', height: 52, objectFit: 'contain', marginBottom: 4 },
+  contractSignatureDate: { fontSize: 7, color: '#6B7A73', marginTop: 3 },
   p: { lineHeight: 1.5, color: '#13201B' }
 });
 const R = ({ a, b }: { a: string; b: string }) => <View style={st.row}><Text style={st.label}>{a}</Text><Text style={st.val}>{b || '—'}</Text></View>;
@@ -47,8 +49,16 @@ export function ContractDoc({ org, lease }: { org: string; lease: any }) {
         <Text style={st.section}>Masharti</Text>
         <Text style={st.p}>{lease.terms || 'Mpangaji atalipa kodi kabla ya tarehe iliyokubaliwa kila mwezi. Mpangaji atatunza nyumba na kuitumia kwa matumizi yaliyokubaliwa. Notisi ya kuhama itatolewa kwa maandishi kulingana na makubaliano ya pande zote.'}</Text>
         <View style={st.sig}>
-          <View style={st.sigBox}><Text>Mwenye nyumba</Text><Text style={{ color: '#6B7A73' }}>{sig(lease.signed_by_owner_at)}</Text></View>
-          <View style={st.sigBox}><Text>Mpangaji</Text><Text style={{ color: '#6B7A73' }}>{sig(lease.signed_by_tenant_at)}</Text></View>
+          <View style={st.sigBox}>
+            {lease.owner_signature ? <Image src={lease.owner_signature} style={st.contractSignatureImage} /> : <Text style={st.contractSignatureImage}>Saini inasubiri</Text>}
+            <Text>Mwenye nyumba</Text>
+            <Text style={st.contractSignatureDate}>{sig(lease.signed_by_owner_at)}</Text>
+          </View>
+          <View style={st.sigBox}>
+            {lease.tenant_signature ? <Image src={lease.tenant_signature} style={st.contractSignatureImage} /> : <Text style={st.contractSignatureImage}>Saini inasubiri</Text>}
+            <Text>Mpangaji</Text>
+            <Text style={st.contractSignatureDate}>{sig(lease.signed_by_tenant_at)}</Text>
+          </View>
         </View>
         <Text style={st.foot}>Imetengenezwa na MakaziFlow. Mkataba na njia ya kusaini vikaguliwe kisheria kabla ya matumizi rasmi.</Text>
       </Page>
