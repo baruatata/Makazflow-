@@ -16,7 +16,7 @@ export default async function Reports() {
     <>
       <PageHeader title={t('reports')} sub={`${t('income')} ${rep.year}`} back="/more" />
       <Card>
-        <p className="text-xs text-muted">{t('rent_collected')}</p>
+        <p className="text-xs text-muted">Kodi iliyopokelewa mwaka {rep.year}</p>
         <p className="text-2xl font-bold">{tzs(rep.totalIncome)}</p>
         <div className="mt-4 flex h-36 items-end justify-between gap-1.5">
           {rep.months.map((m, i) => (
@@ -28,7 +28,8 @@ export default async function Reports() {
         </div>
       </Card>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-danger-soft p-4"><p className="text-xs font-medium text-danger">{t('debts')}</p><p className="text-lg font-bold">{tzs(rep.totalDebt)}</p></div>
+        <div className="rounded-2xl bg-success-soft p-4"><p className="text-xs font-medium text-success">Kodi iliyolipwa (jumla)</p><p className="text-lg font-bold">{tzs(rep.totalPaid)}</p></div>
+        <div className="rounded-2xl bg-danger-soft p-4"><p className="text-xs font-medium text-danger">{t('debts')} zilizobaki</p><p className="text-lg font-bold">{tzs(rep.totalDebt)}</p></div>
         <div className="rounded-2xl bg-accent-soft p-4"><p className="text-xs font-medium text-accent-text">{t('vacant')}</p><p className="text-lg font-bold">{rep.rooms.available} / {rep.rooms.total}</p></div>
         <div className="rounded-2xl bg-primary-soft p-4"><p className="text-xs font-medium text-primary">{t('tenants')}</p><p className="text-lg font-bold">{rep.tenants}</p></div>
         <div className="rounded-2xl bg-info-soft p-4"><p className="text-xs font-medium text-info">{t('leases')}</p><p className="text-lg font-bold">{rep.activeLeases}</p></div>
