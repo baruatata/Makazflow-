@@ -9,6 +9,7 @@ export default function PublicLeaseSignature({ token }: { token: string }) {
   const [busy, startTransition] = useTransition();
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [savedSignature, setSavedSignature] = useState('');
 
   function point(e: React.PointerEvent<HTMLCanvasElement>) {
     const c = ref.current!;
@@ -56,7 +57,9 @@ export default function PublicLeaseSignature({ token }: { token: string }) {
     if (!ink || !ref.current) { setError('Weka saini yako kwanza.'); return; }
     const form = new FormData();
     form.set('token', token);
-    form.set('signature', ref.current.toDataURL('image/png'));
+    const signatureImage = ref.current.toDataURL('image/png');
+    setSavedSignature(signatureImage);
+    form.set('signature', signatureImage);
     setError('');
     startTransition(async () => {
       try {
@@ -67,7 +70,7 @@ export default function PublicLeaseSignature({ token }: { token: string }) {
       }
     });
   }
-  if (done) return <div className="rounded-2xl bg-success-soft p-5 text-center"><h2 className="text-lg font-bold text-success">Saini imehifadhiwa</h2><p className="mt-2 text-sm">Asante. Mkataba sasa unaendelea kukamilika. Ukishasainiwa na pande zote mbili, risiti zako zitaonekana moja kwa moja kwenye akaunti yako.</p><div className="mt-4 grid gap-2"><a href="/portal/payments" className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">Fungua risiti na malipo yangu</a></div></div>;
+  if (done) return <div className="rounded-2xl bg-success-soft p-5 text-center"><h2 className="text-lg font-bold text-success">Saini imehifadhiwa</h2>{savedSignature && <img src={savedSignature} alt="Saini yako ya kidole gumba" className="mx-auto mt-3 h-20 w-full max-w-xs rounded-xl border border-line bg-white object-contain" />}<p className="mt-2 text-sm">Mkataba umekamilika kwa saini za pande zote mbili. Risiti zako zinapatikana moja kwa moja ndani ya akaunti yako.</p><div className="mt-4 grid gap-2"><a href="/portal/payments" className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">Fungua risiti na malipo yangu</a></div></div>;
   return (
     <div className="mt-5 flex flex-col gap-3">
       <div className="overflow-hidden rounded-2xl border border-line bg-white p-2">
