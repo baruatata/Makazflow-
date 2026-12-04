@@ -49,7 +49,7 @@ export default async function PublicSignPage({ params }: { params: { token: stri
           <div className="mt-4 rounded-2xl bg-white p-4 shadow-card">
             <h2 className="font-bold">Uthibitisho wa mpangaji</h2>
             <p className="mt-2 text-sm text-muted">Kwa kusaini hapa unathibitisha kuwa umesoma na kukubali masharti yaliyoonyeshwa. Saini yako itahifadhiwa kwenye mkataba huu.</p>
-            {lease.owner_signed ? <PublicLeaseSignature token={params.token} /> : <p className="mt-3 rounded-xl bg-accent-soft p-3 text-sm">Mwenye nyumba bado hajakamilisha saini yake. Muombe amalizie kwanza; kisha fungua kiungo hiki tena.</p>}
+            {lease.owner_signed ? <PublicLeaseSignature token={params.token} leaseId={lease.id} /> : <p className="mt-3 rounded-xl bg-accent-soft p-3 text-sm">Mwenye nyumba bado hajakamilisha saini yake. Muombe amalizie kwanza; kisha fungua kiungo hiki tena.</p>}
           </div>
         </>
       ) : null}
