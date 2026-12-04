@@ -86,7 +86,8 @@ export default function SignaturePad({ leaseId }: { leaseId: string }) {
   if (saved) {
     return <div className="mt-4 rounded-2xl bg-success-soft p-4 text-center">
       <p className="font-semibold text-success">Saini imehifadhiwa kikamilifu.</p>
-      <p className="mt-1 text-sm text-muted">Asante. Saini yako imeongezwa kwenye mkataba.</p>
+      <p className="mt-1 text-sm text-muted">Saini yako imeongezwa kwenye mkataba. Mkataba utakamilika baada ya pande zote mbili kusaini.</p>
+      <div className="mt-3 grid gap-2"><a href={"/api/leases/" + leaseId + "/contract"} className="rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold">Fungua mkataba</a><a href="/portal/payments" className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">Fungua risiti na malipo</a></div>
     </div>;
   }
 
