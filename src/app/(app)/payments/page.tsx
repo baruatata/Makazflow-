@@ -11,7 +11,7 @@ export default async function Payments({ searchParams }: { searchParams: { filte
   const t = await getT(); const lang = getLang();
   const debtsView = searchParams.filter === 'debts';
   const [{ data: pays }, { data: bal }, { data: leases }] = await Promise.all([
-    sb.from('payments').select('id,amount,paid_on,method,status,leases(tenants(full_name),rooms(code)),receipts(id,receipt_no)').order('created_at', { ascending: false }).limit(50),
+    sb.from('payments').select('id,amount,paid_on,method,status,payment_type,leases(tenants(full_name),rooms(code)),receipts(id,receipt_no)').order('created_at', { ascending: false }).limit(50),
     sb.from('lease_balances').select('lease_id,balance,total_due,total_paid'),
     sb.from('leases').select('id,tenants(full_name),rooms(code,buildings(name))').in('status', ['draft', 'pending_signature', 'active'])
   ]);
@@ -34,7 +34,7 @@ export default async function Payments({ searchParams }: { searchParams: { filte
           {(pays ?? []).map((p: any) => (
             <div key={p.id} className="flex items-center gap-3 py-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon name="check" size={18} /></span>
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{p.leases?.tenants?.full_name}</p><p className="truncate text-xs text-muted">{p.leases?.rooms?.code} • {fdate(p.paid_on, lang)} • {p.method}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{p.leases?.tenants?.full_name}</p><p className="truncate text-xs text-muted">{p.leases?.rooms?.code} • {fdate(p.paid_on, lang)} • {p.payment_type === 'deposit' ? 'Amana' : p.payment_type === 'other' ? 'Malipo mengine' : 'Kodi'} • {p.method}</p></div>
               <div className="flex flex-col items-end gap-1">
                 <p className="text-sm font-bold">{tzs(p.amount)}</p>
                 {p.status === 'pending' ? (
