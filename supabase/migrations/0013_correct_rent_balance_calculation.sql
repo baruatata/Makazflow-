@@ -75,9 +75,9 @@ select s.lease_id,
        s.org_id,
        s.tenant_id,
        l.room_id,
-       s.rent_due::numeric(14,2) as total_due,
-       s.rent_paid::numeric(14,2) as total_paid,
-       s.balance::numeric(14,2) as balance
+       s.rent_due::numeric as total_due,
+       s.rent_paid::numeric as total_paid,
+       s.balance::numeric as balance
 from public.lease_payment_summary s
 join public.leases l on l.id = s.lease_id;
 
