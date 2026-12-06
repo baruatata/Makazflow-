@@ -15,10 +15,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       : [{ href: '/dashboard', label: t('nav_home'), icon: 'home' }, { href: '/workflow', label: 'Mchakato', icon: 'workflow' },
          { href: '/more', label: t('nav_more'), icon: 'grid' }];
   return (
-    <div className="min-h-screen bg-[#F4F7F5]">
+    <div className="min-h-screen bg-[#101216] text-[#F4F5F7]">
       <Nav items={items} unread={count ?? 0} />
-      <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-6 sm:px-6 md:ml-[268px] md:max-w-none md:px-10 md:pb-12 md:pt-9">
-        <div className="mx-auto max-w-4xl">{children}</div>
+      <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-5 sm:px-6 md:ml-[268px] md:max-w-none md:px-10 md:pb-12 md:pt-8">
+        <div className="mx-auto max-w-5xl">{children}</div>
       </main>
     </div>
   );
