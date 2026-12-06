@@ -4,14 +4,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: '#0F6B4F', dark: '#0A4D39', soft: '#E3F2EC' },
-        accent: { DEFAULT: '#F2B33D', soft: '#FDF1D6', text: '#9A6A00' },
-        bg: '#F5F7F4', ink: '#13201B', muted: '#6B7A73', line: '#E4E9E6', neutral: '#EEF1EF',
-        danger: { DEFAULT: '#D64545', soft: '#FCE8E8' },
-        info: { DEFAULT: '#2F6FDE', soft: '#E5EEFC' },
-        success: { DEFAULT: '#1E9E6A', soft: '#DFF5EA' }
+        primary: { DEFAULT: '#FF8A24', dark: '#D96A0B', soft: '#352416' },
+        accent: { DEFAULT: '#FFB15C', soft: '#352719', text: '#FFB15C' },
+        bg: '#101216', ink: '#F4F5F7', muted: '#A0A7B2', line: '#303640', neutral: '#20252E',
+        danger: { DEFAULT: '#F05B61', soft: '#3A2025' },
+        info: { DEFAULT: '#65A7FF', soft: '#1D2B40' },
+        success: { DEFAULT: '#55C58A', soft: '#1C3329' }
       },
-      boxShadow: { card: '0 4px 16px rgba(18,33,26,0.08)' },
+      boxShadow: { card: '0 12px 32px rgba(0,0,0,0.22)' },
       fontFamily: { sans: ['var(--font-ubuntu)', 'system-ui', 'sans-serif'] }
     }
   },
