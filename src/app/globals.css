@@ -2,32 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: dark;
+  --mf-bg: #101216;
+  --mf-panel: #191d24;
+  --mf-panel-soft: #20252e;
+  --mf-line: #303640;
+  --mf-orange: #ff8a24;
+  --mf-text: #f4f5f7;
+  --mf-muted: #a0a7b2;
+}
 
-/* Keep native touch scrolling predictable on phones; avoid forced smooth
-   scrolling that can fight Safari's focus/keyboard scroll adjustments. */
 html {
   scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-x: none;
+  background: var(--mf-bg);
 }
+
 body {
-  @apply bg-[#F4F7F5] text-ink antialiased;
+  background: var(--mf-bg);
+  color: var(--mf-text);
+  font-family: var(--font-ubuntu), system-ui, sans-serif;
   font-feature-settings: "ss01" on;
   overflow-x: hidden;
 }
-::selection { background: #CDEBDD; color: #0A4D39; }
+
+::selection { background: rgba(255,138,36,.32); color: #fff; }
 input, select, textarea { font-size: 16px !important; }
 button, a { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid rgba(15,107,79,.25); outline-offset: 2px; }
+:focus-visible { outline: 3px solid rgba(255,138,36,.45); outline-offset: 2px; }
 
-/* Readability: increase small interface text without changing phone zoom behavior. */
+/* Shared surfaces keep every screen within the same Dark Titanium system. */
+.bg-white { background-color: #191d24 !important; }
+.bg-gray-50, .bg-slate-50 { background-color: #14181e !important; }
+.bg-gray-100, .bg-slate-100 { background-color: #20252e !important; }
+.text-ink { color: #f4f5f7 !important; }
+.text-muted { color: #a0a7b2 !important; }
+.border-line { border-color: #303640 !important; }
+.border-gray-100, .border-gray-200, .border-slate-100, .border-slate-200 { border-color: #303640 !important; }
+.shadow-card { box-shadow: 0 12px 32px rgba(0,0,0,.22); }
+
 @layer utilities {
   .text-xs { font-size: .875rem; line-height: 1.35rem; }
   .text-sm { font-size: 1rem; line-height: 1.5rem; }
 }
 
-/* Prevent iOS Safari from auto-zooming when login/register fields receive focus. */
+/* Keep iPhone Safari from zooming when form fields receive focus. */
 .auth-form input,
 .auth-form select,
 .auth-form textarea { font-size: 16px !important; line-height: 1.5 !important; }
+
+/* Consistent form controls and scrollbars across the app. */
+input, select, textarea {
+  color: #f4f5f7;
+  background-color: #191d24;
+  border-color: #3a414d;
+}
+input::placeholder, textarea::placeholder { color: #7e8794; }
+option { background: #191d24; color: #f4f5f7; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #3a414d; border-radius: 99px; }
