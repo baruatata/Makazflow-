@@ -6,7 +6,7 @@ import './globals.css';
 
 const ubuntu = Ubuntu({ subsets: ['latin'], weight: ['300', '400', '500', '700'], variable: '--font-ubuntu' });
 export const metadata: Metadata = { title: 'MakaziFlow', description: 'Simamia nyumba za kupanga kwa urahisi', manifest: '/manifest.webmanifest' };
-export const viewport: Viewport = { themeColor: '#0F6B4F', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#101216', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = cookies().get('lang')?.value === 'en' ? 'en' : 'sw';
